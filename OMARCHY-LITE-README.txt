@@ -5,6 +5,13 @@ Based on official Omarchy 4.5.0 x86_64 ISO, reconfigured for old 2-core
 x86-64 PCs with less than 2 GB of RAM. The Omarchy launcher (Super+Space),
 top bar, and theme are unchanged.
 
+FIRST BOOT NOTE
+---------------
+The first boot from the USB can take a few minutes on the old Dell. The screen
+may stay black for up to 3 minutes before the mouse appears and the desktop
+loads, while Mesa builds its software shader cache. Please wait — do not power
+off or reflash. Later boots are faster.
+
 WHAT IS DIFFERENT
 -----------------
 * Boot menu default: "Omarchy Lite - low RAM / old CPU"

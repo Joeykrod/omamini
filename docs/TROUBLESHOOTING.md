@@ -1,5 +1,12 @@
 # Troubleshooting
 
+## First boot is black for a few minutes
+
+This is expected on the old Dell. Mesa is building its software shader cache,
+and the screen can stay black for **up to 3 minutes** before the mouse pointer
+appears and the desktop loads. Do not power off or reflash during this time.
+Subsequent boots are faster.
+
 ## Installer says "install medium is corrupt"
 
 This was the original checksum-format bug.

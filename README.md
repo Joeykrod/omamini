@@ -8,6 +8,12 @@ This is not an official Omarchy edition. It is a local remaster of the official
 and `SUPER + SPACE` launcher, while adding low-RAM defaults, a guided repair
 agent, a bundled AI coding agent, and automatic legacy-GPU workarounds.
 
+> **First boot note:** On the old Dell, the first boot from the USB can take a
+> few minutes. The screen may stay black for **up to 3 minutes** before the
+> mouse pointer appears and the desktop finishes loading. This is Mesa's
+> software shader cache being built. Please wait it out — do not power off or
+> reflash. Later boots are faster.
+
 ---
 
 ## Guided overview
