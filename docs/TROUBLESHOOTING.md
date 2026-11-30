@@ -65,22 +65,31 @@ drop-in. Then reboot.
 
 ---
 
-## Colors look dark/washed out, like a color-blind filter
+## Colors look blue/wrong, like a color-blind filter
 
-On old GLES 3.0 GPUs, Hyprland's color-management shader needs GLSL ES 3.20 and
-falls back to a broken path. Disable color management:
+This means red and blue are being swapped. The old workaround faked a GLES
+version on a GPU that only had GLES 2.0, so Hyprland used a channel-swizzle
+path the driver could not provide.
 
-```bash
-cat >> ~/.config/hypr/looknfeel.lua <<'EOF'
+The fixed ISO now uses Mesa's real software GLES 3.2 stack instead:
 
--- Omarchy Lite: correct colors on old GLES 3.0 GPUs
-hl.config({ render = { cm_enabled = false } })
-EOF
-hyprctl reload
+```text
+LIBGL_ALWAYS_SOFTWARE=1
+GALLIUM_DRIVER=llvmpipe
+GBM_ALWAYS_SOFTWARE=1
 ```
 
-This is already baked into fresh installs from the fixed ISO. No reboot or
-internet connection is needed.
+It also disables Hyprland color management and reloads once at startup.
+
+For an already-installed machine, open the guided agent with
+`SUPER + ALT + A` and choose **Fix blue/incorrect colors (old GPU)**, then log
+out and back in.
+
+If booting the USB still shows blue people, choose
+**Omarchy Lite - Correct Colors alternate (softpipe)** from the boot menu. It
+is slower but uses a different software driver.
+
+No reboot into a network, package download, or internet connection is needed.
 
 ---
 

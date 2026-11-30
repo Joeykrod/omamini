@@ -16,9 +16,9 @@ hl.config({
     disable_scale_notification = true,
   },
 
-  -- Old Intel GMA GPUs only advertise GLES 3.0. Hyprland's color-management
-  -- shader needs GLSL ES 3.20 and falls back to a broken/dark path on these
-  -- machines. Disable color management so colors stay correct.
+  -- On old Intel GMA GPUs Hyprland can compile its color-management shader
+  -- from built-in defaults before user overrides load. Keep it disabled so
+  -- colors stay correct; autostart.lua reloads once to apply this immediately.
   render = {
     cm_enabled = false,
   },

@@ -3,8 +3,9 @@
 #
 # No network, no package downloads. On modern hardware this is a no-op and
 # removes any previously applied workarounds, so a newer PC keeps full GPU
-# acceleration. On legacy Intel GMA hardware it writes Mesa/uwsm overrides,
-# disables the split-monitor-workspaces plugin and adds the Limine boot tweak.
+# acceleration. On legacy Intel GMA hardware it switches Mesa to a full
+# software GLES 3.2 stack, disables the split-monitor-workspaces plugin and
+# adds the Limine boot tweak.
 set -uo pipefail
 
 SYSTEM=0
@@ -91,7 +92,7 @@ detect_gpu() {
 is_legacy_gpu() {
   local line=$1
   # Intel pre-Sandy-Bridge integrated GPUs expose at most GL 2.1 / GLES 2.0.
-  # Hyprland needs GLES 3.0, so these need Mesa overrides + llvmpipe.
+  # Hyprland needs GLES 3.0, so these need Mesa's software GLES 3.2 stack.
   case "$line" in
     *8086:2562*|*8086:2572*|*8086:2582*|*8086:2592*|*8086:2772*|\
     *8086:2792*|*8086:27a2*|*8086:27ae*|*8086:29a2*|*8086:2a02*|\
@@ -110,21 +111,21 @@ is_legacy_gpu() {
 # ---------------------------------------------------------------------------
 env_body() {
   cat <<'EOF'
-MESA_GLES_VERSION_OVERRIDE=3.0
-MESA_GL_VERSION_OVERRIDE=3.00
 LIBGL_ALWAYS_SOFTWARE=1
 GALLIUM_DRIVER=llvmpipe
+GBM_ALWAYS_SOFTWARE=1
 EOF
 }
 
 uwsm_body() {
   cat <<'EOF'
 # Omarchy Lite: legacy Intel GMA exposes only GLES 2.0 / GL 2.1.
-# Advertise GLES 3.0 and render via llvmpipe so Hyprland can start.
-export MESA_GLES_VERSION_OVERRIDE=3.0
-export MESA_GL_VERSION_OVERRIDE=3.00
+# Use Mesa's full software stack so llvmpipe reports real GLES 3.2.
+# Do NOT fake a GLES version: that makes Hyprland use a channel-swizzle
+# path the old driver cannot provide, which swaps red and blue.
 export LIBGL_ALWAYS_SOFTWARE=1
 export GALLIUM_DRIVER=llvmpipe
+export GBM_ALWAYS_SOFTWARE=1
 EOF
 }
 

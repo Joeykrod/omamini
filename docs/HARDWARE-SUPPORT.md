@@ -21,8 +21,10 @@ capabilities are:
 Hyprland requires OpenGL ES 3.0. Without help the compositor may fail to
 initialise and drop to a black screen or TTY.
 
-Omarchy Lite handles this by advertising GLES 3.0 to Mesa and forcing llvmpipe
-software rendering **only when one of these GPUs is detected**.
+Omarchy Lite handles this by forcing Mesa's full software stack
+(`LIBGL_ALWAYS_SOFTWARE=1`, `GALLIUM_DRIVER=llvmpipe`, `GBM_ALWAYS_SOFTWARE=1`)
+**only when one of these GPUs is detected**. llvmpipe reports real GLES 3.2,
+so Hyprland does not need a fake version override and colors stay correct.
 
 ## Detection order
 

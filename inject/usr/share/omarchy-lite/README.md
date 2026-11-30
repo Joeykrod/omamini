@@ -13,9 +13,10 @@ less than 2 GB of RAM, **without changing the Omarchy launcher**
 
 2. **Automatic offline legacy GPU detection**
    - Detects Intel GMA 950 / 915 / 945 / G31 / X3100 / X4500 and similar GPUs.
-   - Only on those GPUs: Mesa GLES/GL overrides, llvmpipe software rendering,
-     split-monitor-workspaces plugin disabled, and `mitigations=off` added to
-     the installed Limine boot entry.
+   - Only on those GPUs: Mesa software rendering (`LIBGL_ALWAYS_SOFTWARE`,
+     `GALLIUM_DRIVER=llvmpipe`, `GBM_ALWAYS_SOFTWARE`), split-monitor-workspaces
+     plugin disabled, and `mitigations=off` added to the installed Limine boot
+     entry.
    - On modern GPUs the workarounds are removed/not applied, so newer PCs keep
      full hardware acceleration.
    - Runs from a systemd unit before SDDM, plus a per-user post-boot hook.

@@ -253,7 +253,7 @@ them would add roughly 1 GB of version-matched packages and slow every install.
 Because the user said the fix must work without connecting to the internet, we
 dropped XFCE/LightDM and implemented an offline **Safe Graphics Mode** instead:
 
-- a boot menu entry using `systemd.setenv` for llvmpipe/GLES overrides,
+- boot menu entries using `systemd.setenv` for Mesa software rendering,
 - an `omarchy-lite-safe-mode` command for TTY recovery,
 - a guided-agent menu option.
 
@@ -280,10 +280,9 @@ and environment files such as:
 with values:
 
 ```text
-MESA_GLES_VERSION_OVERRIDE=3.0
-MESA_GL_VERSION_OVERRIDE=3.00
 LIBGL_ALWAYS_SOFTWARE=1
 GALLIUM_DRIVER=llvmpipe
+GBM_ALWAYS_SOFTWARE=1
 ```
 
 All of that is now automated by `inject/usr/local/bin/omarchy-lite-gpu-detect`.
@@ -291,8 +290,9 @@ All of that is now automated by `inject/usr/local/bin/omarchy-lite-gpu-detect`.
 ### Why those values are needed
 
 The Intel 82945G/G31 generation exposes OpenGL 2.1 / GLES 2.0. Hyprland needs
-GLES 3.0. Mesa version overrides let Hyprland initialise, and llvmpipe provides
-a software renderer when the old hardware cannot satisfy the compositor.
+GLES 3.0. Instead of lying about the GPU's GLES version, these settings make
+GBM and Gallium use llvmpipe, which reports real GLES 3.2. That lets Hyprland
+initialise and keeps its channel-swizzle path correct.
 
 ### Detection
 
@@ -347,39 +347,80 @@ current user's config and is a no-op on modern GPUs.
 
 ---
 
-## Step 8a — fixing the color-blind-looking interface
+## Step 8a — fixing the blue/incorrect interface colors
 
-Everything worked, but the desktop colors looked wrong — dark/washed out, as
-if a color filter were applied.
+Everything worked, but people in photos looked blue and the whole interface
+had a color-blind-filter look. The first fix attempt — disabling Hyprland
+color management — was not enough.
 
-This is a known Hyprland failure on older GPUs. The color-management shader
-requires GLSL ES 3.20, but these Intel GMA chips only advertise GLES 3.0. The
-shader fails to compile and Hyprland falls back to a broken path that renders
-colors badly.
+### Root cause
 
-### Fix
+The old workaround faked `MESA_GLES_VERSION_OVERRIDE=3.0` on an Intel GMA that
+really only provides GLES 2.0. Hyprland then took its GLES 3 renderer path and
+asked for a channel swizzle the old driver could not actually provide. The
+result was red/blue channel swapping, which makes skin tones look blue.
 
-Add this to the injected user Hyprland config:
+There is a second issue on these GPUs: Hyprland may compile its
+color-management shader from built-in defaults before user overrides load. The
+known workaround is to disable color management and reload once at startup.
 
-```lua
-hl.config({
-  render = {
-    cm_enabled = false,
-  },
-})
-```
+### Final fix
 
-This is in `inject/etc/skel/.config/hypr/looknfeel.lua`, so it is part of a
-fresh install. It is offline, needs no package, and does not change the theme,
+1. Use Mesa's real software GLES 3.2 stack instead of faking a version:
+
+   ```text
+   LIBGL_ALWAYS_SOFTWARE=1
+   GALLIUM_DRIVER=llvmpipe
+   GBM_ALWAYS_SOFTWARE=1
+   ```
+
+   These are applied in the live boot entries, in `omarchy-lite-gpu-detect`,
+   and in the guided agent's color-fix option.
+
+2. Keep color management disabled in
+   `inject/etc/skel/.config/hypr/looknfeel.lua`:
+
+   ```lua
+   hl.config({
+     render = {
+       cm_enabled = false,
+     },
+   })
+   ```
+
+3. Add a first `exec-once` reload in
+   `inject/etc/skel/.config/hypr/autostart.lua`:
+
+   ```lua
+   o.exec_on_start("hyprctl reload")
+   ```
+
+4. Add an alternate boot entry using `softpipe` in case a machine still shows
+   swapped colors with llvmpipe.
+
+All of this is offline, needs no package, and does not change the theme,
 launcher, or keybindings.
 
 ### Applying it to an already-installed machine without reinstalling
 
+From the guided agent (`SUPER + ALT + A`), choose
+**Fix blue/incorrect colors (old GPU)**, then log out and back in.
+
+Or manually:
+
 ```bash
+mkdir -p ~/.config/environment.d ~/.config/uwsm/env.d
+cat > ~/.config/environment.d/omarchy-lite-gpu.conf <<'EOF'
+LIBGL_ALWAYS_SOFTWARE=1
+GALLIUM_DRIVER=llvmpipe
+GBM_ALWAYS_SOFTWARE=1
+EOF
 cat >> ~/.config/hypr/looknfeel.lua <<'EOF'
 
--- Omarchy Lite: correct colors on old GLES 3.0 GPUs
 hl.config({ render = { cm_enabled = false } })
+EOF
+cat > ~/.config/hypr/autostart.lua <<'EOF'
+o.exec_on_start("hyprctl reload")
 EOF
 hyprctl reload
 ```
@@ -423,7 +464,7 @@ Before publishing/flashing we verified:
 Final published ISO SHA-256:
 
 ```text
-358384ee38a4cb52039551fd57eadd02e0a0a281eb32457dd264078a15d4f402
+7f808bde21ddecaba9933ca6c8f1426bcf72d92e29c3690949fa5f209703f61e
 ```
 
 ---

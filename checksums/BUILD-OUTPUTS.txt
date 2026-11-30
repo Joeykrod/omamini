@@ -1,8 +1,8 @@
-# Hashes recorded from the published 2026-11-23 build (color fix).
+# Hashes recorded from the published 2026-11-29 build (correct color fix).
 # These change on any rebuild; verify the installer checksums from the ISO itself.
 
 # arch/x86_64/omarchy-root.img.zst
-a5f30a0910117776b8798112b17b48b232808f165b43a17fa30fed5baed575c1  omarchy-root.img.zst
+907166d6f018973f1c85d1cccd11c34520bd9df377950634f5605180fc9c1a90  omarchy-root.img.zst
 
 # arch/x86_64/airootfs.sfs (SHA-512)
-59ef8cebc9fed9292b64e780946140cb8c915194bd70a741d5705fa928fab93aa005db718c2ada880a8096dc9a7ec366cb6c604b7759a0b0f735968da396ce6c  airootfs.sfs
+e0932acc66b75f6ef8718bce139b5b152027fea484353776b80e8cb2fd2debfea9ac92075362ef9a38b8447beafc7c2707f70b81f27ba3db37a6b8490d64b404  airootfs.sfs

@@ -17,15 +17,15 @@ WHAT IS DIFFERENT
   - Hyprland animations disabled
   - blur/shadow off
   - GDK_SCALE 1 instead of 2 (much smaller framebuffers)
-  - Hyprland color management disabled on old GLES 3.0 GPUs so colors are
-    correct instead of dark/washed out
+  - Correct colors on old GPUs: real Mesa software GLES 3.2 (no fake version),
+    Hyprland color management disabled, and one startup reload applied
 
 * Automatic, fully offline legacy GPU detection:
   - Intel GMA 950 / 915 / 945 / G31 / X3100 / X4500 and similar GPUs are
     detected via lspci/sysfs at boot.
-  - On those GPUs only: Mesa GLES/GL version overrides, llvmpipe software
-    rendering, split-monitor-workspaces plugin disabled, and the Limine
-    mitigations=off boot tweak are applied.
+  - On those GPUs only: LIBGL/GALLIUM/GBM software rendering, split-monitor-
+    workspaces plugin disabled, and the Limine mitigations=off boot tweak
+    are applied.
   - On modern GPUs: nothing is applied; full GPU acceleration is preserved.
   - No network, package download, or internet connection is required.
 

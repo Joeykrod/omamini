@@ -34,7 +34,7 @@ agent, a bundled AI coding agent, and automatic legacy-GPU workarounds.
 |---|---|
 | Low-RAM boot entry | Disables costly boot noise, uses `copytoram=n`, adds `mitigations=off` |
 | Low-RAM desktop defaults | Animations off, blur/shadow off, `GDK_SCALE=1` |
-| Correct colors on old GPUs | Hyprland color management disabled to avoid dark/washed-out fallback shaders |
+| Correct colors on old GPUs | Real Mesa software GLES 3.2, color management off, one startup reload |
 | Bundled OpenCode | Baseline x64 build, no AVX2 required, no install needed |
 | Guided agent | `omarchy-lite-agent` on `SUPER + ALT + A` |
 | Automatic legacy GPU detection | Applies software-rendering workarounds only on old Intel GPUs |
@@ -57,6 +57,14 @@ it writes:
 - `~/.config/environment.d/omarchy-lite-gpu.conf`
 - `/etc/environment.d/omarchy-lite-gpu.conf`
 - `/etc/limine-entry-tool.d/omarchy-lite.conf` containing `mitigations=off`
+
+The Mesa files contain:
+
+```text
+LIBGL_ALWAYS_SOFTWARE=1
+GALLIUM_DRIVER=llvmpipe
+GBM_ALWAYS_SOFTWARE=1
+```
 
 It then rebuilds the Limine entries with `limine-mkinitcpio` and
 `limine-update`.
@@ -209,7 +217,7 @@ rendering overrides before SDDM starts.
 ## Published build checksum
 
 ```text
-358384ee38a4cb52039551fd57eadd02e0a0a281eb32457dd264078a15d4f402  omarchy-lite.iso
+7f808bde21ddecaba9933ca6c8f1426bcf72d92e29c3690949fa5f209703f61e  omarchy-lite.iso
 ```
 
 This hash is for the build described in `docs/HOW-WE-MADE-IT.md`. Any rebuild

@@ -145,16 +145,38 @@ safe_graphics() {
 }
 
 fix_colors() {
-  say "Fix dark/washed-out colors (old GPU)"
+  say "Fix blue/incorrect colors (old GPU)"
   local f="$CONFIG_DIR/looknfeel.lua"
+  local home=${HOME:-/root}
+
+  # Faking a GLES version on Gen4 Intel GPUs makes Hyprland use a channel
+  # swizzle the driver cannot provide, which swaps red and blue. Use Mesa's
+  # real software GLES 3.2 stack instead.
+  mkdir -p "$home/.config/environment.d" "$home/.config/uwsm/env.d" 2>/dev/null || true
+  cat >"$home/.config/environment.d/omarchy-lite-gpu.conf" <<'EOF'
+LIBGL_ALWAYS_SOFTWARE=1
+GALLIUM_DRIVER=llvmpipe
+GBM_ALWAYS_SOFTWARE=1
+EOF
+  cat >"$home/.config/uwsm/env.d/60-intel-gles-override" <<'EOF'
+export LIBGL_ALWAYS_SOFTWARE=1
+export GALLIUM_DRIVER=llvmpipe
+export GBM_ALWAYS_SOFTWARE=1
+EOF
+  cat >"$home/.config/uwsm/env.d/61-software-render" <<'EOF'
+export LIBGL_ALWAYS_SOFTWARE=1
+export GALLIUM_DRIVER=llvmpipe
+export GBM_ALWAYS_SOFTWARE=1
+EOF
+  rm -f "$home/.local/state/omarchy-lite/legacy-gpu-applied" 2>/dev/null || true
+  note "Updated the Mesa software-GLES settings; log out/in to apply them fully."
+
   if grep -q 'cm_enabled' "$f" 2>/dev/null; then
     note "Color-management fix is already present."
   else
     cat >>"$f" <<'EOF'
 
--- Omarchy Lite: correct colors on old GLES 3.0 GPUs.
--- Hyprland's color-management shader needs GLSL ES 3.20, which these GPUs
--- do not provide. Disabling it avoids the broken dark/washed-out fallback.
+-- Omarchy Lite: keep colors correct on legacy GPUs.
 hl.config({ render = { cm_enabled = false } })
 EOF
     note "Added the color fix to $f"
@@ -193,7 +215,7 @@ main() {
     choice=$(choose "$AGENT_NAME - what do you need?" \
       "Apply low-RAM graphics profile" \
       "Repair legacy GPU (offline Safe Graphics Mode)" \
-      "Fix dark/washed-out colors (old GPU)" \
+      "Fix blue/incorrect colors (old GPU)" \
       "Fix display / resolution" \
       "Check network" \
       "System information" \
@@ -204,7 +226,7 @@ main() {
     case "$choice" in
       "Apply low-RAM graphics profile") apply_lowram ;;
       "Repair legacy GPU (offline Safe Graphics Mode)") safe_graphics ;;
-      "Fix dark/washed-out colors (old GPU)") fix_colors ;;
+      "Fix blue/incorrect colors (old GPU)") fix_colors ;;
       "Fix display / resolution")       fix_display ;;
       "Check network")                  network_check ;;
       "System information")             system_info ;;

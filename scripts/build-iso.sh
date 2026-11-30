@@ -43,6 +43,7 @@ for TREE in "$LIVE" "$ROOT"; do
   chown -R root:root \
     "$TREE/etc/systemd/system/omarchy-lite-gpu-detect.service" \
     "$TREE/etc/skel/.config/omarchy/hooks/post-boot.d/omarchy-lite-gpu.sh" \
+    "$TREE/etc/skel/.config/hypr/autostart.lua" \
     "$TREE/usr/local/bin/omarchy-lite-gpu-detect" \
     "$TREE/usr/local/bin/omarchy-lite-safe-mode" \
     "$TREE/usr/local/bin/omarchy-lite-agent" \
