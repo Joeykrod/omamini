@@ -11,7 +11,14 @@ WHAT IS DIFFERENT
   - mitigations=off for old CPUs
   - quiet splash removed so boot errors are visible
   - copytoram=n retained (keeps RAM use low)
-  - Stock and Safe Graphics boot entries are also provided.
+  - All boot options are kept intentionally so they can be compared on real
+    hardware without reflashing:
+      * Omarchy Lite - low RAM / old CPU (recommended default)
+      * Omarchy Lite - Safe Graphics Mode (black-screen recovery)
+      * Omarchy Lite - Correct Colors alternate (softpipe, slower fallback)
+      * Omarchy - stock settings (original behavior)
+      * Omarchy install medium with speech
+      * Memtest86+ / UEFI Shell when supplied by the source ISO
 
 * Low-RAM graphics settings applied to installed system:
   - Hyprland animations disabled

@@ -41,6 +41,24 @@ agent, a bundled AI coding agent, and automatic legacy-GPU workarounds.
 | Safe Graphics Mode | Boot entry, TTY command, and agent menu option for black-screen recovery |
 | Offline operation | No package downloads, no internet-dependent setup |
 
+### 3a. Boot menu options
+
+All of these options are intentionally kept on the USB. They are offline and
+do not require reinstalling or changing the desktop.
+
+| Boot option | What it is for |
+|---|---|
+| **Omarchy Lite - low RAM / old CPU** | Recommended default. Low-RAM boot settings plus Mesa software GLES with llvmpipe and the color fix. |
+| **Omarchy Lite - Safe Graphics Mode** | Recovery entry for black screens or a failed graphics setup. Uses the same corrected software stack. |
+| **Omarchy Lite - Correct Colors alternate (softpipe)** | Slower fallback that uses Mesa softpipe. Use this only if people still look blue in the default entry. |
+| **Omarchy - stock settings** | The original Omarchy boot settings, unchanged. Useful for comparison or newer hardware. |
+| **Omarchy install medium with speech** | Original accessibility boot option with speakup. |
+| **Memtest86+ / UEFI Shell** | Present when supplied by the source ISO. |
+
+Because the alternate entries are kept, you can compare them on real hardware
+without reflashing. The default and Safe Graphics entries already include the
+final color fix.
+
 ### 4. How the automatic GPU fix works
 
 At boot, before the display manager starts, a systemd unit runs:
