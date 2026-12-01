@@ -199,14 +199,31 @@ Two agents were added, both available on old CPUs.
 
 ### OpenCode
 
-A baseline x64 OpenCode binary was bundled into:
+A pre-AVX x86-64 OpenCode binary is bundled into:
 
 ```text
 /usr/local/bin/opencode
 ```
 
-The baseline build was chosen because it does not require AVX2, so it works on
-Core 2 Duo-era CPUs. It is also set as the Omarchy default agent through:
+Omarchy Lite requires a **true pre-AVX/baseline** build. Some upstream
+"baseline" artifacts have been observed to still contain AVX/AVX2/AVX-512
+instructions, which SIGILL on Pentium Dual-Core/Core 2 Duo CPUs. The build and
+verify scripts now run an automated `objdump` scan and fail if AVX-class
+instructions are detected.
+
+To prevent offline mise hijacking, Omarchy Lite also:
+
+- installs `/etc/mise/conf.d/99-omarchy-lite-no-opencode.toml` with
+  `opencode = false`;
+- removes opencode from `/etc/mise/conf.d/omarchy-tools.toml` during image
+  build;
+- removes stale `mise/shims/opencode` copies;
+- prepends `/usr/local/bin` ahead of mise shims in
+  `/usr/share/omarchy/default/bash/env-bootstrap`,
+  `/usr/share/uwsm/env.d/10-omarchy`, and `/etc/profile.d/omarchy-lite-path.sh`;
+- keeps `omarchy-lite-agent` launching `/usr/local/bin/opencode` directly.
+
+`opencode` is also set as the Omarchy default agent through:
 
 ```text
 /etc/skel/.config/omarchy/defaults/agent

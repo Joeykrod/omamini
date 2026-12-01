@@ -41,7 +41,7 @@ agent, a bundled AI coding agent, and automatic legacy-GPU workarounds.
 | Low-RAM boot entry | Disables costly boot noise, uses `copytoram=n`, adds `mitigations=off` |
 | Low-RAM desktop defaults | Animations off, blur/shadow off, `GDK_SCALE=1` |
 | Correct colors on old GPUs | Real Mesa software GLES 3.2, color management off, one startup reload |
-| Bundled OpenCode | Baseline x64 build, no AVX2 required, no install needed |
+| Bundled OpenCode | Pre-AVX x86-64 binary required; build verifies no AVX/AVX2/AVX-512, no install needed |
 | Guided agent | `omarchy-lite-agent` on `SUPER + ALT + A` |
 | Automatic legacy GPU detection | Applies software-rendering workarounds only on old Intel GPUs |
 | Safe Graphics Mode | Boot entry, TTY command, and agent menu option for black-screen recovery |

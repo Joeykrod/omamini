@@ -14,3 +14,6 @@ squashfs-root/
 isosource/
 isoverify/
 rootverify/
+
+# Bundled pre-AVX opencode binary (large; provide locally during build)
+inject/usr/local/bin/opencode

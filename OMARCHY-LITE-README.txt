@@ -45,9 +45,10 @@ WHAT IS DIFFERENT
 
 * Terminal agent (two tools), bound to Super+Alt+A:
   - omarchy-lite-agent : guided setup/repair menu (gum TUI)
-  - opencode           : OpenCode AI coding agent, BASELINE x64 build
-                         (works on CPUs without AVX2, e.g. Core 2 Duo)
-                         Bundled in the image; no install needed.
+  - opencode           : OpenCode AI coding agent, bundled pre-AVX x86-64
+                         binary required (Core 2 Duo / no AVX). Build/verify
+                         scripts reject AVX/AVX2/AVX-512 binaries. mise
+                         opencode hijack is disabled for offline safety.
 
 INSTALL
 -------

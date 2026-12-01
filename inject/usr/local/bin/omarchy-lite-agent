@@ -119,15 +119,17 @@ network_check() {
 # ---------------------------------------------------------------------------
 launch_opencode() {
   say "OpenCode AI coding agent (bundled, baseline build for old CPUs)"
-  if command -v opencode >/dev/null 2>&1; then
-    note "Starting OpenCode. Type /help for commands, /exit to leave."
-    exec opencode
-  fi
-  # The bundled binary lives in /usr/local/bin. Fall back to it explicitly in
-  # case PATH was trimmed by a desktop session; no network is ever used.
+  # Always prefer the bundled pre-AVX binary. mise shims can resolve to a
+  # node/latest or AVX build that fails offline or SIGILLs on Core 2 Duo CPUs.
   if [[ -x /usr/local/bin/opencode ]]; then
     note "Starting bundled OpenCode from /usr/local/bin/opencode."
     exec /usr/local/bin/opencode
+  fi
+  if command -v opencode >/dev/null 2>&1; then
+    local resolved
+    resolved=$(command -v opencode)
+    warn "Bundled /usr/local/bin/opencode missing; falling back to $resolved"
+    exec opencode
   fi
   warn "The bundled OpenCode binary is missing from this image."
   return 0

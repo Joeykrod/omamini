@@ -114,8 +114,30 @@ Try it directly:
 /usr/local/bin/opencode --version
 ```
 
-If that works but the menu launcher does not, check `PATH`. The guided agent
-falls back to the absolute path automatically.
+If you see `Illegal instruction (core dumped)`, the bundled binary is not truly
+pre-AVX. Rebuild with a verified pre-AVX `opencode-linux-x64` binary placed at
+`inject/usr/local/bin/opencode` (or pass `OPENCODE_BIN=...` to
+`prepare-workdir.sh`). The build now fails if `objdump` detects AVX/AVX2/AVX-512
+instructions.
+
+If you see mise errors like:
+
+```text
+failed to resolve configured install dependency 'node@latest' for 'opencode@latest' while offline
+```
+
+then `opencode` is resolving through a mise shim. Omarchy Lite should prevent
+this by disabling opencode in system mise config and prepending `/usr/local/bin`
+ahead of mise shims. Check:
+
+```bash
+command -v opencode
+echo "$PATH"
+/usr/local/bin/opencode --version
+```
+
+The guided agent (`SUPER + ALT + A`) always launches `/usr/local/bin/opencode`
+directly.
 
 Signing in with `/auth` needs internet. Running OpenCode does not.
 

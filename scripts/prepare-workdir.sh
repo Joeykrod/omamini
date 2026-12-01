@@ -58,4 +58,15 @@ cp -a "$REPO_ROOT/inject/." "$WORK_DIR/inject/"
 cp -a "$REPO_ROOT/bootinject/." "$WORK_DIR/bootinject/"
 cp -f "$REPO_ROOT/OMARCHY-LITE-README.txt" "$WORK_DIR/OMARCHY-LITE-README.txt"
 
+# Place the bundled baseline opencode binary into the workdir injection if
+# provided, so build-iso.sh can inject it without network access.
+OPENCODE_BIN=${OPENCODE_BIN:-$REPO_ROOT/bin/opencode-linux-x64-baseline}
+if [[ -f "$OPENCODE_BIN" ]]; then
+  install -Dm755 "$OPENCODE_BIN" "$WORK_DIR/inject/usr/local/bin/opencode"
+  echo "   bundled opencode: $OPENCODE_BIN"
+else
+  echo "   NOTE: no bundled opencode binary at $OPENCODE_BIN"
+  echo "   Place opencode-linux-x64-baseline there or set OPENCODE_BIN=..."
+fi
+
 echo "WORKDIR_READY: $WORK_DIR"
