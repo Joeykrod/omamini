@@ -214,7 +214,7 @@ instructions are detected.
 To prevent offline mise hijacking, Omarchy Lite also:
 
 - installs `/etc/mise/conf.d/99-omarchy-lite-no-opencode.toml` with
-  `opencode = false`;
+  `settings.disable_tools = ["opencode"]`;
 - removes opencode from `/etc/mise/conf.d/omarchy-tools.toml` during image
   build;
 - removes stale `mise/shims/opencode` copies;
