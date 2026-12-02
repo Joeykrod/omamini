@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Omarchy Lite Agent - guided setup + repair for old x86-64 machines (<2 GB RAM).
-# Uses gum when available (ships with Omarchy), falls back to plain shell menus.
+# Omamini Agent - guided setup + repair for old x86-64 machines (<2 GB RAM).
+# Uses gum when available (ships with Omamini), falls back to plain shell menus.
 set -uo pipefail
 
-AGENT_NAME="Omarchy Lite Agent"
+AGENT_NAME="Omamini Agent"
 CONFIG_DIR="${HOME:-/root}/.config/hypr"
-STATE_DIR="${HOME:-/root}/.local/state/omarchy-lite"
+STATE_DIR="${HOME:-/root}/.local/state/omamini"
 mkdir -p "$CONFIG_DIR" "$STATE_DIR"
 
 note() { printf '\n\033[1;36m%s\033[0m\n' "$*"; }
@@ -48,12 +48,12 @@ choose() {
 # ---------------------------------------------------------------------------
 apply_lowram() {
   say "Applying low-RAM graphics profile"
-  if command -v omarchy-lite-lowram >/dev/null 2>&1; then
-    omarchy-lite-lowram
+  if command -v omamini-lowram >/dev/null 2>&1; then
+    omamini-lowram
   else
-    warn "omarchy-lite-lowram not found - applying inline profile"
+    warn "omamini-lowram not found - applying inline profile"
     cat > "$CONFIG_DIR/looknfeel.lua" <<'EOF'
--- Omarchy Lite: low-RAM graphics profile.
+-- Omamini: low-RAM graphics profile.
 -- Animations are the single biggest CPU/GPU cost in Hyprland on old hardware.
 hl.config({
   animations = { enabled = false },
@@ -74,15 +74,15 @@ hl.config({
 })
 EOF
     cat > "$CONFIG_DIR/monitors.lua" <<'EOF'
--- Omarchy Lite: scale 1 keeps framebuffers small on <2 GB RAM machines.
-local omarchy_monitor_scale = 1
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })
+-- Omamini: scale 1 keeps framebuffers small on <2 GB RAM machines.
+local omamini_monitor_scale = 1
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omamini_monitor_scale })
 hl.env("GDK_SCALE", "1")
 EOF
   fi
   # Reduce GPU/CPU work for Qt apps too.
   mkdir -p "${HOME:-/root}/.config/environment.d"
-  cat > "${HOME:-/root}/.config/environment.d/omarchy-lite.conf" <<'EOF'
+  cat > "${HOME:-/root}/.config/environment.d/omamini.conf" <<'EOF'
 GDK_SCALE=1
 QT_QPA_PLATFORMTHEME=gtk3
 EOF
@@ -145,10 +145,10 @@ safe_graphics() {
   say "Safe Graphics Mode (offline)"
   warn "This forces llvmpipe software rendering and restarts the display manager."
   confirm "Continue?" || return 0
-  if command -v omarchy-lite-safe-mode >/dev/null 2>&1; then
-    omarchy-lite-safe-mode
+  if command -v omamini-safe-mode >/dev/null 2>&1; then
+    omamini-safe-mode
   else
-    warn "omarchy-lite-safe-mode not found. Reboot and try again."
+    warn "omamini-safe-mode not found. Reboot and try again."
   fi
 }
 
@@ -161,7 +161,7 @@ fix_colors() {
   # swizzle the driver cannot provide, which swaps red and blue. Use Mesa's
   # real software GLES 3.2 stack instead.
   mkdir -p "$home/.config/environment.d" "$home/.config/uwsm/env.d" 2>/dev/null || true
-  cat >"$home/.config/environment.d/omarchy-lite-gpu.conf" <<'EOF'
+  cat >"$home/.config/environment.d/omamini-gpu.conf" <<'EOF'
 LIBGL_ALWAYS_SOFTWARE=1
 GALLIUM_DRIVER=llvmpipe
 GBM_ALWAYS_SOFTWARE=1
@@ -176,7 +176,7 @@ export LIBGL_ALWAYS_SOFTWARE=1
 export GALLIUM_DRIVER=llvmpipe
 export GBM_ALWAYS_SOFTWARE=1
 EOF
-  rm -f "$home/.local/state/omarchy-lite/legacy-gpu-applied" 2>/dev/null || true
+  rm -f "$home/.local/state/omamini/legacy-gpu-applied" 2>/dev/null || true
   note "Updated the Mesa software-GLES settings; log out/in to apply them fully."
 
   if grep -q 'cm_enabled' "$f" 2>/dev/null; then
@@ -184,7 +184,7 @@ EOF
   else
     cat >>"$f" <<'EOF'
 
--- Omarchy Lite: keep colors correct on legacy GPUs.
+-- Omamini: keep colors correct on legacy GPUs.
 hl.config({ render = { cm_enabled = false } })
 EOF
     note "Added the color fix to $f"
@@ -213,7 +213,7 @@ open_terminal() {
   for t in foot kitty alacritty xfce4-terminal xterm; do
     if command -v "$t" >/dev/null 2>&1; then "$t" & return 0; fi
   done
-  warn "No terminal emulator found. Try Super + Return from the Omarchy launcher."
+  warn "No terminal emulator found. Try Super + Return from the Omamini launcher."
 }
 
 # ---------------------------------------------------------------------------

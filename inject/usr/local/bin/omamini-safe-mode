@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Omarchy Lite Safe Graphics Mode.
+# Omamini Safe Graphics Mode.
 # Forces the offline llvmpipe/GLES overrides and restarts the display manager.
 # Works with no network connection.
 set -uo pipefail
 
-DETECT=/usr/local/bin/omarchy-lite-gpu-detect
+DETECT=/usr/local/bin/omamini-gpu-detect
 
 if [[ ! -x "$DETECT" ]]; then
-  printf 'omarchy-lite-safe-mode: %s is missing\n' "$DETECT" >&2
+  printf 'omamini-safe-mode: %s is missing\n' "$DETECT" >&2
   exit 1
 fi
 
 if [[ $EUID -ne 0 ]]; then
-  # This is usually launched from the Omarchy menu, so pkexec is the right
+  # This is usually launched from the Omamini menu, so pkexec is the right
   # prompt mechanism. From a TTY, sudo also works via the fallback.
   if command -v pkexec >/dev/null 2>&1; then
     exec pkexec "$0" "$@"
@@ -20,7 +20,7 @@ if [[ $EUID -ne 0 ]]; then
   if command -v sudo >/dev/null 2>&1; then
     exec sudo "$0" "$@"
   fi
-  printf 'omarchy-lite-safe-mode: root privileges required\n' >&2
+  printf 'omamini-safe-mode: root privileges required\n' >&2
   exit 1
 fi
 

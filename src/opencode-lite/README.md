@@ -1,6 +1,6 @@
 # opencode-lite
 
-Lightweight pre-AVX x86-64-v1 OpenCode-compatible CLI for Omarchy Lite.
+Lightweight pre-AVX x86-64-v1 OpenCode-compatible CLI for Omamini.
 
 Built with Rust `x86_64-unknown-linux-musl` and:
 

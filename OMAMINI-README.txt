@@ -1,8 +1,8 @@
-OMARCHY LITE - old CPU / low RAM build
+OMAMINI LITE - old CPU / low RAM build
 ======================================
 
-Based on official Omarchy 4.5.0 x86_64 ISO, reconfigured for old 2-core
-x86-64 PCs with less than 2 GB of RAM. The Omarchy launcher (Super+Space),
+Based on official Omamini 4.5.0 x86_64 ISO, reconfigured for old 2-core
+x86-64 PCs with less than 2 GB of RAM. The Omamini launcher (Super+Space),
 top bar, and theme are unchanged.
 
 FIRST BOOT NOTE
@@ -14,18 +14,18 @@ off or reflash. Later boots are faster.
 
 WHAT IS DIFFERENT
 -----------------
-* Boot menu default: "Omarchy Lite - low RAM / old CPU"
+* Boot menu default: "Omamini - low RAM / old CPU"
   - mitigations=off for old CPUs
   - quiet splash removed so boot errors are visible
   - copytoram=n retained (keeps RAM use low)
   - All boot options are kept intentionally so they can be compared on real
     hardware without reflashing:
-      * Omarchy Lite - low RAM / old CPU (recommended default)
-      * Omarchy Lite - 512MB RAM / very old PC (text console, no GUI; for ~512MB)
-      * Omarchy Lite - Safe Graphics Mode (black-screen recovery)
-      * Omarchy Lite - Correct Colors alternate (softpipe, slower fallback)
-      * Omarchy - stock settings (original behavior)
-      * Omarchy install medium with speech
+      * Omamini - low RAM / old CPU (recommended default)
+      * Omamini - 512MB RAM / very old PC (text console, no GUI; for ~512MB)
+      * Omamini - Safe Graphics Mode (black-screen recovery)
+      * Omamini - Correct Colors alternate (softpipe, slower fallback)
+      * Omamini - stock settings (original behavior)
+      * Omamini install medium with speech
       * Memtest86+ / UEFI Shell when supplied by the source ISO
 
 * Low-RAM graphics settings applied to installed system:
@@ -45,7 +45,7 @@ WHAT IS DIFFERENT
   - No network, package download, or internet connection is required.
 
 * Terminal agent (two tools), bound to Super+Alt+A:
-  - omarchy-lite-agent : guided setup/repair menu (gum TUI)
+  - omamini-agent : guided setup/repair menu (gum TUI)
   - opencode           : OpenCode AI coding agent, bundled pre-AVX x86-64
                          binary required (Core 2 Duo / no AVX). Build/verify
                          scripts reject AVX/AVX2/AVX-512 binaries. mise
@@ -53,15 +53,15 @@ WHAT IS DIFFERENT
 
 INSTALL
 -------
-Boot the USB (F12 on Dell), choose the "Omarchy Lite" entry, then run the
-normal Omarchy installer. It installs to the internal disk; do NOT point it
+Boot the USB (F12 on Dell), choose the "Omamini" entry, then run the
+normal Omamini installer. It installs to the internal disk; do NOT point it
 at the USB stick.
 
 AFTER INSTALL
 -------------
-* Super+Space  -> Omarchy launcher (unchanged)
-* Super+Alt+A  -> Omarchy Lite guided agent
-* `omarchy agent` or terminal `opencode` -> launches bundled pre-AVX AI agent
+* Super+Space  -> Omamini launcher (unchanged)
+* Super+Alt+A  -> Omamini guided agent
+* `omamini agent` or terminal `opencode` -> launches bundled pre-AVX AI agent
 
 USING THE AI AGENT (opencode)
 -----------------------------
@@ -92,10 +92,10 @@ Offline behavior:
 RECOVERY
 --------
 If the screen is black or Hyprland will not start:
-* From a TTY (Ctrl+Alt+F3):  omarchy-lite-safe-mode
-* From the Omarchy Lite agent menu: "Repair legacy GPU (offline Safe Graphics Mode)"
-* From the USB boot menu: "Omarchy Lite - Safe Graphics Mode"
+* From a TTY (Ctrl+Alt+F3):  omamini-safe-mode
+* From the Omamini agent menu: "Repair legacy GPU (offline Safe Graphics Mode)"
+* From the USB boot menu: "Omamini - Safe Graphics Mode"
 
 Logs:
-* /var/log/omarchy-lite-gpu.log (system-wide)
-* ~/.local/state/omarchy-lite/gpu-setup.log (per user)
+* /var/log/omamini-gpu.log (system-wide)
+* ~/.local/state/omamini/gpu-setup.log (per user)

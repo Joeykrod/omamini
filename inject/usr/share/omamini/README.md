@@ -1,7 +1,7 @@
-# Omarchy Lite additions
+# Omamini additions
 
-These files make stock Omarchy 4.5 usable on an old 2-core x86-64 CPU with
-less than 2 GB of RAM, **without changing the Omarchy launcher**
+These files make stock Omamini 4.5 usable on an old 2-core x86-64 CPU with
+less than 2 GB of RAM, **without changing the Omamini launcher**
 (`SUPER + SPACE`) or the look of the desktop.
 
 ## What changed
@@ -23,7 +23,7 @@ less than 2 GB of RAM, **without changing the Omarchy launcher**
    - No internet or package download is needed.
 
 3. **Terminal agent** - two tools, both work on old CPUs:
-   - `omarchy-lite-agent` - a `gum` TUI for guided setup and repair
+   - `omamini-agent` - a `gum` TUI for guided setup and repair
      (low-RAM profile, offline GPU repair, display fixes, network check,
      system info, terminal). Bound to `SUPER + ALT + A`.
    - `opencode` - the OpenCode AI coding agent, **baseline x64 build**
@@ -32,21 +32,21 @@ less than 2 GB of RAM, **without changing the Omarchy launcher**
 
 ## Use
 
-- Press `SUPER + ALT + A` for the guided agent, or run `omarchy-lite-agent`.
+- Press `SUPER + ALT + A` for the guided agent, or run `omamini-agent`.
 - Choose **Launch OpenCode AI agent** to start the code agent. `/auth` needs
   internet, but running OpenCode does not.
-- If Hyprland shows a black screen, run `omarchy-lite-safe-mode` from a TTY,
+- If Hyprland shows a black screen, run `omamini-safe-mode` from a TTY,
   or choose **Repair legacy GPU (offline Safe Graphics Mode)** in the agent.
   This forces llvmpipe and restarts the display manager.
 
 ## Logs
 
-- System-wide: `/var/log/omarchy-lite-gpu.log`
-- Per user: `~/.local/state/omarchy-lite/gpu-setup.log`
+- System-wide: `/var/log/omamini-gpu.log`
+- Per user: `~/.local/state/omamini/gpu-setup.log`
 
 ## Revert
 
 Delete `~/.config/hypr/looknfeel.lua`, `~/.config/hypr/monitors.lua` and
-`~/.config/environment.d/omarchy-lite.conf`, then reload Hyprland. To undo the
+`~/.config/environment.d/omamini.conf`, then reload Hyprland. To undo the
 legacy GPU overrides specifically, run
-`sudo omarchy-lite-gpu-detect --system --force` on a machine with a modern GPU.
+`sudo omamini-gpu-detect --system --force` on a machine with a modern GPU.

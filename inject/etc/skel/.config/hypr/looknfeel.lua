@@ -1,7 +1,7 @@
--- Change the default Omarchy look'n'feel.
+-- Change the default Omamini look'n'feel.
 --
--- Omarchy Lite: low-RAM profile for old CPUs / <2 GB RAM.
--- This file loads AFTER Omarchy's defaults, so the theme, top bar and
+-- Omamini: low-RAM profile for old CPUs / <2 GB RAM.
+-- This file loads AFTER Omamini's defaults, so the theme, top bar and
 -- Super+Space launcher are unchanged. Only expensive effects are trimmed.
 hl.config({
   animations = { enabled = false },
@@ -29,8 +29,8 @@ hl.config({
   },
 })
 
--- Opt another application in to Omarchy's standard transparency.
+-- Opt another application in to Omamini's standard transparency.
 -- o.transparent_window("my-app")
 
 -- Re-enable animations on a faster machine by deleting the block above or
--- running:  omarchy-lite-agent  ->  "Apply low-RAM graphics profile"
+-- running:  omamini-agent  ->  "Apply low-RAM graphics profile"

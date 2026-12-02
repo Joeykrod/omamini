@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Write an Omarchy Lite ISO to a USB stick, with conservative safety checks.
+# Write an Omamini ISO to a USB stick, with conservative safety checks.
 set -euo pipefail
 
 if [[ $EUID -ne 0 ]]; then
@@ -13,7 +13,7 @@ EXPECTED_MODEL=${EXPECTED_MODEL:-Cruzer}
 EXPECTED_TRAN=${EXPECTED_TRAN:-usb}
 
 if [[ -z "$ISO" ]]; then
-  echo "Usage: USB_DEV=/dev/sdX CONFIRM_USB=YES $0 /path/to/omarchy-lite.iso" >&2
+  echo "Usage: USB_DEV=/dev/sdX CONFIRM_USB=YES $0 /path/to/omamini.iso" >&2
   exit 2
 fi
 if [[ ${CONFIRM_USB:-} != YES ]]; then

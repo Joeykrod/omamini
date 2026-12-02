@@ -1,4 +1,4 @@
-# Omarchy Lite: opencode is bundled as a pre-AVX baseline binary in
+# Omamini: opencode is bundled as a pre-AVX baseline binary in
 # /usr/local/bin/opencode. Do not let mise resolve it to node/latest or a
 # non-baseline build, which fails offline or SIGILLs on Core 2 Duo CPUs.
 [settings]

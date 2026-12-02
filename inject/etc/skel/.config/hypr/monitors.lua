@@ -1,9 +1,9 @@
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 --
--- Omarchy Lite: scale 1 instead of 2. On a <2 GB RAM machine, a 2x
+-- Omamini: scale 1 instead of 2. On a <2 GB RAM machine, a 2x
 -- framebuffer can consume hundreds of MB and cripple an old integrated GPU.
-local omarchy_monitor_scale = 1
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })
+local omamini_monitor_scale = 1
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omamini_monitor_scale })
 
 -- GDK_SCALE must be a whole number; 1 keeps GTK/XWayland windows small.
 hl.env("GDK_SCALE", "1")

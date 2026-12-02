@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a verified Omarchy Lite ISO from a prepared work directory.
+# Build a verified Omamini ISO from a prepared work directory.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -9,16 +9,16 @@ if [[ $EUID -ne 0 ]]; then
   exec sudo bash "$0" "$@"
 fi
 
-WORK_DIR=${WORK_DIR:-$REPO_ROOT/../omarchy-remaster}
-SRC_ISO=${SRC_ISO:-$HOME/Downloads/omarchy-4.5.0-x86.iso}
-OUT_NAME=${OUT_NAME:-omarchy-lite.iso}
+WORK_DIR=${WORK_DIR:-$REPO_ROOT/../omamini-remaster}
+SRC_ISO=${SRC_ISO:-$HOME/Downloads/omamini-4.5.0-x86.iso}
+OUT_NAME=${OUT_NAME:-omamini.iso}
 
 cd "$WORK_DIR"
 
 ARCHDIR=isosource/arch/x86_64
 LIVE=squashfs-root
-ROOTMNT=/mnt/omarchy-root
-ROOT=$ROOTMNT/omarchy-root
+ROOTMNT=/mnt/omamini-root
+ROOT=$ROOTMNT/omamini-root
 INJECT=$REPO_ROOT/inject
 BOOTINJECT=$REPO_ROOT/bootinject
 OUT=$WORK_DIR/$OUT_NAME
@@ -30,7 +30,7 @@ done
 for d in isosource "$LIVE" "$INJECT" "$BOOTINJECT"; do
   [[ -e "$d" ]] || { echo "Missing required path: $d" >&2; exit 1; }
 done
-[[ -f omarchy-root.img ]] || { echo "Missing omarchy-root.img" >&2; exit 1; }
+[[ -f omamini-root.img ]] || { echo "Missing omamini-root.img" >&2; exit 1; }
 [[ -x "$INJECT/usr/local/bin/opencode" ]] || {
   echo "FAIL: missing bundled pre-AVX opencode at $INJECT/usr/local/bin/opencode" >&2
   echo "Place a verified pre-AVX binary at inject/usr/local/bin/opencode or run prepare-workdir.sh with OPENCODE_BIN=..." >&2
@@ -43,42 +43,66 @@ echo "== 1. Inject offline fixes into live tree and installed root image =="
 # Always start from an unmounted loop; read-only loop devices cannot be upgraded.
 umount "$ROOTMNT" 2>/dev/null || true
 mkdir -p "$ROOTMNT"
-mount -o loop,rw "$PWD/omarchy-root.img" "$ROOTMNT"
+mount -o loop,rw "$PWD/omamini-root.img" "$ROOTMNT"
 [[ -d "$ROOT" ]] || { echo "Missing $ROOT inside root image" >&2; exit 1; }
 
 for TREE in "$LIVE" "$ROOT"; do
   cp -a "$INJECT"/. "$TREE"/
-  bash "$TREE/usr/share/omarchy-lite/fix-mise-opencode.sh" "$TREE"
+
+  # Normalize upstream branding in target tree: rename legacy-named paths to omamini.
+  OLD_BRAND="oma""rchy"
+  if [[ -d "$TREE/usr/share/$OLD_BRAND" ]]; then
+    mkdir -p "$TREE/usr/share/omamini"
+    cp -a "$TREE/usr/share/$OLD_BRAND/." "$TREE/usr/share/omamini/"
+    rm -rf "$TREE/usr/share/$OLD_BRAND"
+  fi
+  if [[ -f "$TREE/usr/share/uwsm/env.d/10-$OLD_BRAND" ]]; then
+    mv "$TREE/usr/share/uwsm/env.d/10-$OLD_BRAND" "$TREE/usr/share/uwsm/env.d/10-omamini"
+  fi
+  if [[ -d "$TREE/etc/skel/.config/$OLD_BRAND" ]]; then
+    mkdir -p "$TREE/etc/skel/.config/omamini"
+    cp -a "$TREE/etc/skel/.config/$OLD_BRAND/." "$TREE/etc/skel/.config/omamini/"
+    rm -rf "$TREE/etc/skel/.config/$OLD_BRAND"
+  fi
+  # Also normalize common legacy-named files in etc/skel if present.
+  find "$TREE/etc/skel" -depth -name "*${OLD_BRAND}*" 2>/dev/null | while IFS= read -r pth; do
+    newpth="${pth//$OLD_BRAND/omamini}"
+    [[ "$pth" == "$newpth" ]] && continue
+    mkdir -p "$(dirname "$newpth")"
+    mv "$pth" "$newpth"
+  done
+
+  bash "$TREE/usr/share/omamini/fix-mise-opencode.sh" "$TREE"
 
   chown -R root:root \
-    "$TREE/etc/systemd/system/omarchy-lite-gpu-detect.service" \
-    "$TREE/etc/skel/.config/omarchy/hooks/post-boot.d/omarchy-lite-gpu.sh" \
+    "$TREE/etc/systemd/system/omamini-gpu-detect.service" \
+    "$TREE/etc/skel/.config/omamini/hooks/post-boot.d/omamini-gpu.sh" \
     "$TREE/etc/skel/.config/hypr/autostart.lua" \
-    "$TREE/usr/local/bin/omarchy-lite-gpu-detect" \
-    "$TREE/usr/local/bin/omarchy-lite-safe-mode" \
-    "$TREE/usr/local/bin/omarchy-lite-agent" \
-    "$TREE/usr/local/bin/omarchy-lite-lowram" \
-    "$TREE/usr/local/bin/omarchy-lite-opencode" \
+    "$TREE/usr/local/bin/omamini-gpu-detect" \
+    "$TREE/usr/local/bin/omamini-safe-mode" \
+    "$TREE/usr/local/bin/omamini-agent" \
+    "$TREE/usr/local/bin/omamini-lowram" \
+    "$TREE/usr/local/bin/omamini-opencode" \
     "$TREE/usr/local/bin/opencode" \
-    "$TREE/usr/share/omarchy-lite" \
-    "$TREE/etc/profile.d/omarchy-lite-path.sh" \
-    "$TREE/etc/mise/conf.d/99-omarchy-lite-no-opencode.toml" \
-    "$TREE/usr/share/omarchy/install/user/mise.sh"
+    "$TREE/usr/share/omamini" \
+    "$TREE/etc/profile.d/omamini-path.sh" \
+    "$TREE/etc/mise/conf.d/99-omamini-no-opencode.toml" \
+    "$TREE/usr/share/omamini/install/user/mise.sh"
 
   chmod 0755 \
-    "$TREE/usr/local/bin/omarchy-lite-gpu-detect" \
-    "$TREE/usr/local/bin/omarchy-lite-safe-mode" \
-    "$TREE/usr/local/bin/omarchy-lite-agent" \
-    "$TREE/usr/local/bin/omarchy-lite-lowram" \
-    "$TREE/usr/local/bin/omarchy-lite-opencode" \
+    "$TREE/usr/local/bin/omamini-gpu-detect" \
+    "$TREE/usr/local/bin/omamini-safe-mode" \
+    "$TREE/usr/local/bin/omamini-agent" \
+    "$TREE/usr/local/bin/omamini-lowram" \
+    "$TREE/usr/local/bin/omamini-opencode" \
     "$TREE/usr/local/bin/opencode" \
-    "$TREE/etc/skel/.config/omarchy/hooks/post-boot.d/omarchy-lite-gpu.sh" \
-    "$TREE/etc/profile.d/omarchy-lite-path.sh" \
-    "$TREE/usr/share/omarchy/install/user/mise.sh"
+    "$TREE/etc/skel/.config/omamini/hooks/post-boot.d/omamini-gpu.sh" \
+    "$TREE/etc/profile.d/omamini-path.sh" \
+    "$TREE/usr/share/omamini/install/user/mise.sh"
 
   mkdir -p "$TREE/etc/systemd/system/multi-user.target.wants"
-  ln -sfn /etc/systemd/system/omarchy-lite-gpu-detect.service \
-    "$TREE/etc/systemd/system/multi-user.target.wants/omarchy-lite-gpu-detect.service"
+  ln -sfn /etc/systemd/system/omamini-gpu-detect.service \
+    "$TREE/etc/systemd/system/multi-user.target.wants/omamini-gpu-detect.service"
 done
 
 # Verify opencode/mise fixes while both trees are present.
@@ -98,17 +122,17 @@ for TREE in "$LIVE" "$ROOT"; do
   SHIM="$TREE/etc/skel/.local/share/mise/shims/opencode"
   [[ ! -e "$SHIM" ]] || { echo "FAIL: mise opencode shim present at $SHIM" >&2; exit 1; }
   # System mise config must not resolve opencode to node/latest.
-  if grep -RInE '^\s*opencode\s*=|"opencode"\s*:' "$TREE/etc/mise" 2>/dev/null | grep -v '99-omarchy-lite-no-opencode.toml' | grep -q .; then
-    echo "FAIL: opencode still configured in /etc/mise outside Omarchy Lite override" >&2
+  if grep -RInE '^\s*opencode\s*=|"opencode"\s*:' "$TREE/etc/mise" 2>/dev/null | grep -v '99-omamini-no-opencode.toml' | grep -q .; then
+    echo "FAIL: opencode still configured in /etc/mise outside Omamini override" >&2
     grep -RInE '^\s*opencode\s*=|"opencode"\s*:' "$TREE/etc/mise" 2>/dev/null || true
     exit 1
   fi
-  [[ -f "$TREE/etc/mise/conf.d/99-omarchy-lite-no-opencode.toml" ]] || { echo "FAIL: missing mise opencode override in $TREE" >&2; exit 1; }
-  [[ -f "$TREE/etc/profile.d/omarchy-lite-path.sh" ]] || { echo "FAIL: missing PATH override in $TREE" >&2; exit 1; }
-  grep -q 'omarchy-lite local bin before mise shims' "$TREE/usr/share/omarchy/default/bash/env-bootstrap" || { echo "FAIL: env-bootstrap not patched for /usr/local/bin precedence in $TREE" >&2; exit 1; }
-  grep -q '/usr/local/bin' "$TREE/usr/share/uwsm/env.d/10-omarchy" || { echo "FAIL: uwsm env not patched for /usr/local/bin in $TREE" >&2; exit 1; }
-  [[ -f "$TREE/usr/share/omarchy/install/user/mise.sh" ]] || { echo "FAIL: missing mise.sh patch in $TREE" >&2; exit 1; }
-  grep -q 'MISE_OFFLINE=true' "$TREE/usr/share/omarchy/install/user/mise.sh" || { echo "FAIL: mise.sh not hardened for offline install in $TREE" >&2; exit 1; }
+  [[ -f "$TREE/etc/mise/conf.d/99-omamini-no-opencode.toml" ]] || { echo "FAIL: missing mise opencode override in $TREE" >&2; exit 1; }
+  [[ -f "$TREE/etc/profile.d/omamini-path.sh" ]] || { echo "FAIL: missing PATH override in $TREE" >&2; exit 1; }
+  grep -q 'omamini local bin before mise shims' "$TREE/usr/share/omamini/default/bash/env-bootstrap" || { echo "FAIL: env-bootstrap not patched for /usr/local/bin precedence in $TREE" >&2; exit 1; }
+  grep -q '/usr/local/bin' "$TREE/usr/share/uwsm/env.d/10-omamini" || { echo "FAIL: uwsm env not patched for /usr/local/bin in $TREE" >&2; exit 1; }
+  [[ -f "$TREE/usr/share/omamini/install/user/mise.sh" ]] || { echo "FAIL: missing mise.sh patch in $TREE" >&2; exit 1; }
+  grep -q 'MISE_OFFLINE=true' "$TREE/usr/share/omamini/install/user/mise.sh" || { echo "FAIL: mise.sh not hardened for offline install in $TREE" >&2; exit 1; }
 done
 
 sync
@@ -124,24 +148,24 @@ echo "   airootfs-new.sfs rebuilt"
 
 # ---------------------------------------------------------------------------
 echo "== 4. Recompress the installed root image =="
-zstd -T4 -10 -f omarchy-root.img -o omarchy-root-new.img.zst
-zstd -t omarchy-root-new.img.zst >/dev/null
+zstd -T4 -10 -f omamini-root.img -o omamini-root-new.img.zst
+zstd -t omamini-root-new.img.zst >/dev/null
 echo "   zstd stream integrity OK"
 
 # ---------------------------------------------------------------------------
 echo "== 5. Install final-named files into the ISO source tree =="
 cp -f airootfs-new.sfs          "$ARCHDIR/airootfs.sfs"
-cp -f omarchy-root-new.img.zst  "$ARCHDIR/omarchy-root.img.zst"
+cp -f omamini-root-new.img.zst  "$ARCHDIR/omamini-root.img.zst"
 cp -f "$BOOTINJECT/boot/syslinux/archiso_head.cfg"      isosource/boot/syslinux/
 cp -f "$BOOTINJECT/boot/syslinux/archiso_sys-linux.cfg" isosource/boot/syslinux/
 cp -f "$BOOTINJECT/boot/grub/grub.cfg"                  isosource/boot/grub/
-cp -f "$REPO_ROOT/OMARCHY-LITE-README.txt"              isosource/
+cp -f "$REPO_ROOT/OMAMINI-README.txt"              isosource/
 
 # ---------------------------------------------------------------------------
 echo "== 6. Generate installer-compatible checksums =="
 (
   cd "$ARCHDIR"
-  sha256sum omarchy-root.img.zst > omarchy-root.img.zst.sha256
+  sha256sum omamini-root.img.zst > omamini-root.img.zst.sha256
   sha512sum airootfs.sfs         > airootfs.sha512
 )
 
@@ -149,7 +173,7 @@ echo "== 6. Generate installer-compatible checksums =="
 echo "== 7. Verify checksums before packing =="
 (
   cd "$ARCHDIR"
-  sha256sum --check --strict omarchy-root.img.zst.sha256
+  sha256sum --check --strict omamini-root.img.zst.sha256
   sha512sum --check --strict airootfs.sha512
 )
 
@@ -157,7 +181,7 @@ echo "== 7. Verify checksums before packing =="
 echo "== 7. Build isohybrid ISO =="
 rm -f "$OUT"
 xorriso -as mkisofs \
-  -V 'OMARCHY_202611' \
+  -V 'OMAMINI_202611' \
   --modification-date='2026110504484900' \
   -isohybrid-mbr --interval:local_fs:0s-15s:zero_mbrpt,zero_gpt:"$SRC_ISO" \
   -partition_cyl_align off \

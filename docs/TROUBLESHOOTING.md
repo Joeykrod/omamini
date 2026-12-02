@@ -9,10 +9,10 @@ Subsequent boots are faster.
 
 ## System has only ~512MB RAM
 
-Boot the USB and choose **Omarchy Lite - 512MB RAM / very old PC**. It boots
+Boot the USB and choose **Omamini - 512MB RAM / very old PC**. It boots
 to a text console (`systemd.unit=multi-user.target`) instead of starting
 Hyprland/SDDM, which keeps RAM use much lower. After login you can run
-`omarchy-lite-agent` for guided checks, or start the Omarchy installer
+`omamini-agent` for guided checks, or start the Omamini installer
 manually when ready.
 
 ## Installer says "install medium is corrupt"
@@ -23,19 +23,19 @@ The installer runs:
 
 ```bash
 cd /run/archiso/bootmnt/arch/$(uname -m)
-sha256sum --check --strict omarchy-root.img.zst.sha256
+sha256sum --check --strict omamini-root.img.zst.sha256
 ```
 
 The checksum file must look like:
 
 ```text
-<64-hex-hash>  omarchy-root.img.zst
+<64-hex-hash>  omamini-root.img.zst
 ```
 
 not a bare hash. Verify the ISO:
 
 ```bash
-./scripts/verify-iso.sh omarchy-lite.iso
+./scripts/verify-iso.sh omamini.iso
 ```
 
 If it fails, rebuild with `scripts/build-iso.sh`. Do not hand-edit the checksum
@@ -47,11 +47,11 @@ files.
 
 Try, in order:
 
-1. Reboot and choose **Omarchy Lite - Safe Graphics Mode** from the USB boot
+1. Reboot and choose **Omamini - Safe Graphics Mode** from the USB boot
    menu.
 2. From a TTY: `Ctrl+Alt+F3`, log in, then:
    ```bash
-   omarchy-lite-safe-mode
+   omamini-safe-mode
    ```
 3. If SDDM does not come back:
    ```bash
@@ -62,7 +62,7 @@ Try, in order:
 Check the log:
 
 ```bash
-tail -50 /var/log/omarchy-lite-gpu.log
+tail -50 /var/log/omamini-gpu.log
 ```
 
 ---
@@ -72,7 +72,7 @@ tail -50 /var/log/omarchy-lite-gpu.log
 Run:
 
 ```bash
-sudo omarchy-lite-gpu-detect --system --force
+sudo omamini-gpu-detect --system --force
 ```
 
 On modern hardware the detector removes the legacy overrides and Limine
@@ -101,7 +101,7 @@ For an already-installed machine, open the guided agent with
 out and back in.
 
 If booting the USB still shows blue people, choose
-**Omarchy Lite - Correct Colors alternate (softpipe)** from the boot menu. It
+**Omamini - Correct Colors alternate (softpipe)** from the boot menu. It
 is slower but uses a different software driver.
 
 No reboot into a network, package download, or internet connection is needed.
@@ -135,7 +135,7 @@ If you see mise errors like:
 failed to resolve configured install dependency 'node@latest' for 'opencode@latest' while offline
 ```
 
-then `opencode` is resolving through a mise shim. Omarchy Lite should prevent
+then `opencode` is resolving through a mise shim. Omamini should prevent
 this by disabling opencode in system mise config and prepending `/usr/local/bin`
 ahead of mise shims. Check:
 
@@ -171,16 +171,16 @@ AI responses require a reachable endpoint; `--help/--version/--offline` do not.
 
 ## SUPER + SPACE launcher changed
 
-It should not. Omarchy Lite only adds `SUPER + ALT + A`.
+It should not. Omamini only adds `SUPER + ALT + A`.
 
 If the launcher is missing, the Hyprland user config may be incomplete. Restore
-from stock Omarchy with:
+from stock Omamini with:
 
 ```bash
-omarchy refresh hyprland
+omamini refresh hyprland
 ```
 
-Then reapply the Omarchy Lite low-RAM profile from the guided agent if needed.
+Then reapply the Omamini low-RAM profile from the guided agent if needed.
 
 ---
 
@@ -204,21 +204,21 @@ Expected layout:
 If the first partition is not bootable or the EFI partition is missing, reflash:
 
 ```bash
-USB_DEV=/dev/sdX CONFIRM_USB=YES ./scripts/flash-usb.sh omarchy-lite.iso
+USB_DEV=/dev/sdX CONFIRM_USB=YES ./scripts/flash-usb.sh omamini.iso
 ```
 
 ---
 
 ## Build fails because the root image is mounted read-only
 
-`build-iso.sh` needs to mount `omarchy-root.img` read-write. It always unmounts
+`build-iso.sh` needs to mount `omamini-root.img` read-write. It always unmounts
 and remounts the loop fresh because a loop device first mounted read-only cannot
 be remounted read-write.
 
 If a stale mount exists:
 
 ```bash
-sudo umount /mnt/omarchy-root 2>/dev/null || true
+sudo umount /mnt/omamini-root 2>/dev/null || true
 ```
 
 Then rerun the build.
@@ -227,10 +227,10 @@ Then rerun the build.
 
 ## I do not want `mitigations=off`
 
-Use the **Omarchy - stock settings** boot entry, or remove:
+Use the **Omamini - stock settings** boot entry, or remove:
 
 ```text
-/etc/limine-entry-tool.d/omarchy-lite.conf
+/etc/limine-entry-tool.d/omamini.conf
 ```
 
 then run:

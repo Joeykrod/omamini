@@ -36,7 +36,7 @@ fn usage() {
     println!("  OPENAI_API_KEY, OPENCODE_API_KEY (optional)");
     println!();
     println!("Notes:");
-    println!("  Lightweight pre-AVX x86-64-v1 client for Omarchy Lite.");
+    println!("  Lightweight pre-AVX x86-64-v1 client for Omamini.");
     println!("  Supports OpenAI-compatible chat/completions endpoints, including Ollama at http://10.10.10.1:11434/v1.");
     println!("  Offline/no-network use is graceful; --help and --offline work without connectivity.");
 }
@@ -174,7 +174,7 @@ fn chat_once(base: &str, model: &str, system_prompt: &str, prompt: &str, api_key
         _ => String::new(),
     };
     let req = format!(
-        "POST {} HTTP/1.1\r\nHost: {}:{}\r\nContent-Type: application/json\r\nAccept: application/json\r\nUser-Agent: omarchy-lite-opencode/0.1\r\nConnection: close\r\n{}Content-Length: {}\r\n\r\n{}",
+        "POST {} HTTP/1.1\r\nHost: {}:{}\r\nContent-Type: application/json\r\nAccept: application/json\r\nUser-Agent: omamini-opencode/0.1\r\nConnection: close\r\n{}Content-Length: {}\r\n\r\n{}",
         path, host, port, auth, body.len(), body
     );
 
@@ -238,7 +238,7 @@ fn main() {
     let mut base = get_env_any(&["OPENCODE_BASE_URL","OPENAI_BASE_URL","OLLAMA_HOST"]).unwrap_or_else(|| DEFAULT_BASE.to_string());
     base = normalize_base(&base);
     let mut model = get_env_any(&["OPENCODE_MODEL","OLLAMA_MODEL"]).unwrap_or_else(|| DEFAULT_MODEL.to_string());
-    let mut system_prompt = "You are a helpful coding assistant running on Omarchy Lite.".to_string();
+    let mut system_prompt = "You are a helpful coding assistant running on Omamini.".to_string();
     let mut prompt_arg: Option<String> = None;
     let mut offline = false;
 

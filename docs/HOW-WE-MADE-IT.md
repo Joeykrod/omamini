@@ -1,6 +1,6 @@
 # How we made this possible
 
-This is the detailed story of the working Omarchy Lite remaster. It is written
+This is the detailed story of the working Omamini remaster. It is written
 as notes rather than a polished tutorial because the useful part is the set of
 problems we hit and the fixes that survived.
 
@@ -11,11 +11,11 @@ problems we hit and the fixes that survived.
 We began with the official ISO:
 
 ```text
-omarchy-4.5.0-x86.iso
+omamini-4.5.0-x86.iso
 SHA-256 5d6288bc57f96f6231719830457582c846a2291985201c36a9a7d1216978b00f
 ```
 
-There is no official "Omarchy Lite". The goal was to keep real Omarchy 4.5.0
+There is no official "Omamini". The goal was to keep real Omamini 4.5.0
 and only trim the parts that break on a 2008-era Dell Inspiron 530s:
 
 - old 2-core x86-64 CPU,
@@ -23,7 +23,7 @@ and only trim the parts that break on a 2008-era Dell Inspiron 530s:
 - Intel 82945G / G31 integrated graphics,
 - unreliable/no internet.
 
-The hard constraint was to preserve the Omarchy look and launcher. `SUPER + SPACE`
+The hard constraint was to preserve the Omamini look and launcher. `SUPER + SPACE`
 stays exactly as shipped.
 
 ---
@@ -33,7 +33,7 @@ stays exactly as shipped.
 Before changing the USB, we copied the verified working ISO to system storage:
 
 ```text
-Work/backups/omarchy-lite-WORKING-20261122.iso
+Work/backups/omamini-WORKING-20261122.iso
 SHA-256 a4afd3788a940e35e03762a736632724925177a7874628047185520ce19589f4
 ```
 
@@ -49,14 +49,14 @@ The first custom ISO booted, but the installer failed during
 ```text
 install medium is corrupt: re-flash it
 sha256 mismatch on the root image
-sha256sum: omarchy-root.img.zst.sha256: no properly formatted checksum lines found
+sha256sum: omamini-root.img.zst.sha256: no properly formatted checksum lines found
 ```
 
 The installer service was effectively running:
 
 ```bash
 cd /run/archiso/bootmnt/arch/$(uname -m)
-sha256sum --check --strict omarchy-root.img.zst.sha256
+sha256sum --check --strict omamini-root.img.zst.sha256
 ```
 
 The bug was in how we generated the checksum files. We had written a bare hash:
@@ -68,7 +68,7 @@ abc123...
 But `sha256sum -c` needs the standard format:
 
 ```text
-abc123...  omarchy-root.img.zst
+abc123...  omamini-root.img.zst
 ```
 
 with two spaces and the filename exactly as found on the ISO.
@@ -80,14 +80,14 @@ real tools:
 
 ```bash
 cd isosource/arch/x86_64
-sha256sum omarchy-root.img.zst > omarchy-root.img.zst.sha256
+sha256sum omamini-root.img.zst > omamini-root.img.zst.sha256
 sha512sum airootfs.sfs         > airootfs.sha512
 ```
 
 Then verify them before packing:
 
 ```bash
-sha256sum --check --strict omarchy-root.img.zst.sha256
+sha256sum --check --strict omamini-root.img.zst.sha256
 sha512sum --check --strict airootfs.sha512
 ```
 
@@ -108,7 +108,7 @@ the whole ISO with the original boot options:
 
 ```bash
 xorriso -as mkisofs \
-  -V 'OMARCHY_202611' \
+  -V 'OMAMINI_202611' \
   --modification-date='2026110504484900' \
   -isohybrid-mbr --interval:local_fs:0s-15s:zero_mbrpt,zero_gpt:"$SRC" \
   -partition_cyl_align off \
@@ -125,7 +125,7 @@ xorriso -as mkisofs \
   -eltorito-alt-boot \
   -e 'boot/efi-boot.img' \
   -no-emul-boot \
-  -o omarchy-lite.iso \
+  -o omamini.iso \
   isosource
 ```
 
@@ -147,17 +147,17 @@ Device     Boot    Start      End  Sectors Size Id Type
 
 ---
 
-## Step 4 — low-RAM changes that do not change Omarchy
+## Step 4 — low-RAM changes that do not change Omamini
 
 The injected user defaults live in `/etc/skel/.config/...`, so they become the
-new user's real config without editing packaged Omarchy defaults.
+new user's real config without editing packaged Omamini defaults.
 
 ### Boot entries
 
 Added a default BIOS/GRUB entry named:
 
 ```text
-Omarchy Lite - low RAM / old CPU
+Omamini - low RAM / old CPU
 ```
 
 with:
@@ -174,14 +174,14 @@ intel_idle.states_off=0x3fc
 Added a very-low-RAM entry for ~512MB machines:
 
 ```text
-Omarchy Lite - 512MB RAM / very old PC
+Omamini - 512MB RAM / very old PC
 ```
 
 It uses the same low-RAM kernel params plus `systemd.unit=multi-user.target`
 so the live environment boots to a text console instead of starting
 Hyprland/SDDM, greatly reducing RAM use.
 
-The stock Omarchy entry remains as a fallback.
+The stock Omamini entry remains as a fallback.
 
 ### Desktop profile
 
@@ -215,28 +215,28 @@ A pre-AVX x86-64 OpenCode binary is bundled into:
 /usr/local/bin/opencode
 ```
 
-Omarchy Lite requires a **true pre-AVX/baseline** build. Some upstream
+Omamini requires a **true pre-AVX/baseline** build. Some upstream
 "baseline" artifacts have been observed to still contain AVX/AVX2/AVX-512
 instructions, which SIGILL on Pentium Dual-Core/Core 2 Duo CPUs. The build and
 verify scripts now run an automated `objdump` scan and fail if AVX-class
 instructions are detected.
 
-To prevent offline mise hijacking, Omarchy Lite also:
+To prevent offline mise hijacking, Omamini also:
 
-- installs `/etc/mise/conf.d/99-omarchy-lite-no-opencode.toml` with
+- installs `/etc/mise/conf.d/99-omamini-no-opencode.toml` with
   `settings.disable_tools = ["opencode"]`;
-- removes opencode from `/etc/mise/conf.d/omarchy-tools.toml` during image
+- removes opencode from `/etc/mise/conf.d/omamini-tools.toml` during image
   build;
 - removes stale `mise/shims/opencode` copies;
 - prepends `/usr/local/bin` ahead of mise shims in
-  `/usr/share/omarchy/default/bash/env-bootstrap`,
-  `/usr/share/uwsm/env.d/10-omarchy`, and `/etc/profile.d/omarchy-lite-path.sh`;
-- keeps `omarchy-lite-agent` launching `/usr/local/bin/opencode` directly.
+  `/usr/share/omamini/default/bash/env-bootstrap`,
+  `/usr/share/uwsm/env.d/10-omamini`, and `/etc/profile.d/omamini-path.sh`;
+- keeps `omamini-agent` launching `/usr/local/bin/opencode` directly.
 
-`opencode` is also set as the Omarchy default agent through:
+`opencode` is also set as the Omamini default agent through:
 
 ```text
-/etc/skel/.config/omarchy/defaults/agent
+/etc/skel/.config/omamini/defaults/agent
 ```
 
 Running OpenCode does not require internet. Only `/auth` or provider API calls
@@ -244,7 +244,7 @@ need a connection.
 
 ### Guided agent
 
-`omarchy-lite-agent` is a `gum` TUI bound to:
+`omamini-agent` is a `gum` TUI bound to:
 
 ```text
 SUPER + ALT + A
@@ -260,7 +260,7 @@ It provides:
 - terminal,
 - OpenCode launcher.
 
-The Omarchy launcher on `SUPER + SPACE` was deliberately left untouched.
+The Omamini launcher on `SUPER + SPACE` was deliberately left untouched.
 
 ---
 
@@ -281,7 +281,7 @@ Because the user said the fix must work without connecting to the internet, we
 dropped XFCE/LightDM and implemented an offline **Safe Graphics Mode** instead:
 
 - boot menu entries using `systemd.setenv` for Mesa software rendering,
-- an `omarchy-lite-safe-mode` command for TTY recovery,
+- an `omamini-safe-mode` command for TTY recovery,
 - a guided-agent menu option.
 
 This keeps the fallback fully offline and avoids changing the desktop.
@@ -312,7 +312,7 @@ GALLIUM_DRIVER=llvmpipe
 GBM_ALWAYS_SOFTWARE=1
 ```
 
-All of that is now automated by `inject/usr/local/bin/omarchy-lite-gpu-detect`.
+All of that is now automated by `inject/usr/local/bin/omamini-gpu-detect`.
 
 ### Why those values are needed
 
@@ -331,7 +331,7 @@ PCI IDs and names. See `docs/HARDWARE-SUPPORT.md`.
 - writes user and system environment files,
 - writes uwsm env overrides,
 - disables split-monitor-workspaces plugin config,
-- adds `mitigations=off` to `/etc/limine-entry-tool.d/omarchy-lite.conf`,
+- adds `mitigations=off` to `/etc/limine-entry-tool.d/omamini.conf`,
 - runs `limine-mkinitcpio` and `limine-update` if `/boot` or `/efi` is mounted.
 
 ### What happens on a modern GPU
@@ -351,7 +351,7 @@ Two hook points were used.
 ### Systemd unit
 
 ```text
-/etc/systemd/system/omarchy-lite-gpu-detect.service
+/etc/systemd/system/omamini-gpu-detect.service
 ```
 
 Enabled through:
@@ -366,7 +366,7 @@ It runs with `--system --quiet` before `sddm.service` and
 ### User post-boot hook
 
 ```text
-/etc/skel/.config/omarchy/hooks/post-boot.d/omarchy-lite-gpu.sh
+/etc/skel/.config/omamini/hooks/post-boot.d/omamini-gpu.sh
 ```
 
 This is a safety net for users created after installation. It only touches the
@@ -401,7 +401,7 @@ known workaround is to disable color management and reload once at startup.
    GBM_ALWAYS_SOFTWARE=1
    ```
 
-   These are applied in the live boot entries, in `omarchy-lite-gpu-detect`,
+   These are applied in the live boot entries, in `omamini-gpu-detect`,
    and in the guided agent's color-fix option.
 
 2. Keep color management disabled in
@@ -437,7 +437,7 @@ Or manually:
 
 ```bash
 mkdir -p ~/.config/environment.d ~/.config/uwsm/env.d
-cat > ~/.config/environment.d/omarchy-lite-gpu.conf <<'EOF'
+cat > ~/.config/environment.d/omamini-gpu.conf <<'EOF'
 LIBGL_ALWAYS_SOFTWARE=1
 GALLIUM_DRIVER=llvmpipe
 GBM_ALWAYS_SOFTWARE=1
@@ -457,8 +457,8 @@ hyprctl reload
 ## Step 9 — clean-source note
 
 An earlier experiment also placed duplicate Hyprland config files under
-`/usr/share/omarchy/config/hypr/`. Those are harmless but not a good long-term
-pattern because Omarchy updates overwrite packaged files.
+`/usr/share/omamini/config/hypr/`. Those are harmless but not a good long-term
+pattern because Omamini updates overwrite packaged files.
 
 This repository's reproducible source intentionally keeps customization in:
 
@@ -469,7 +469,7 @@ This repository's reproducible source intentionally keeps customization in:
 /usr/local/bin/
 ```
 
-Do not edit `/usr/share/omarchy/` for end-user customization.
+Do not edit `/usr/share/omamini/` for end-user customization.
 
 ---
 

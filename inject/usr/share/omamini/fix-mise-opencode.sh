@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Omarchy Lite: remove mise opencode hijack from a live/installed tree.
+# Omamini: remove mise opencode hijack from a live/installed tree.
 # Called by build-iso.sh for both live and root image trees.
 set -euo pipefail
 TREE=${1:?tree path required}
@@ -11,16 +11,16 @@ find "$TREE/home" -path '*/.local/share/mise/shims/opencode' -delete 2>/dev/null
 find "$TREE/root" -path '*/.local/share/mise/shims/opencode' -delete 2>/dev/null || true
 
 # Remove opencode from system mise tool config; our override disables it.
-if [[ -f "$TREE/etc/mise/conf.d/omarchy-tools.toml" ]]; then
-  sed -i '/^opencode[[:space:]]*=/d' "$TREE/etc/mise/conf.d/omarchy-tools.toml"
+if [[ -f "$TREE/etc/mise/conf.d/omamini-tools.toml" ]]; then
+  sed -i '/^opencode[[:space:]]*=/d' "$TREE/etc/mise/conf.d/omamini-tools.toml"
 fi
 
 # Ensure /usr/local/bin is early in PATH for UWSM session env bootstrap.
-UWSM_ENV="$TREE/usr/share/uwsm/env.d/10-omarchy"
-if [[ -f "$UWSM_ENV" ]] && ! grep -q 'omarchy-lite-path' "$UWSM_ENV"; then
+UWSM_ENV="$TREE/usr/share/uwsm/env.d/10-omamini"
+if [[ -f "$UWSM_ENV" ]] && ! grep -q 'omamini-path' "$UWSM_ENV"; then
   cat >>"$UWSM_ENV" <<'EOF'
 
-# Omarchy Lite: bundled pre-AVX binaries must win over mise shims.
+# Omamini: bundled pre-AVX binaries must win over mise shims.
 case ":$PATH:" in
   *:/usr/local/bin:*) ;;
   *) export PATH="/usr/local/bin${PATH:+:$PATH}" ;;
@@ -29,8 +29,8 @@ EOF
 fi
 
 # Ensure env-bootstrap puts /usr/local/bin before mise shims for login shells.
-EB="$TREE/usr/share/omarchy/default/bash/env-bootstrap"
-if [[ -f "$EB" ]] && ! grep -q 'omarchy-lite local bin before mise shims' "$EB"; then
+EB="$TREE/usr/share/omamini/default/bash/env-bootstrap"
+if [[ -f "$EB" ]] && ! grep -q 'omamini local bin before mise shims' "$EB"; then
   python3 - <<'PY' "$EB"
 import sys
 p=sys.argv[1]
@@ -49,7 +49,7 @@ case ":$PATH:" in
   *) PATH="${PATH:+$PATH:}$HOME/.local/bin" ;;
 esac
 export PATH'''
-new='''# omarchy-lite local bin before mise shims: keep bundled pre-AVX binaries first.
+new='''# omamini local bin before mise shims: keep bundled pre-AVX binaries first.
 case ":$PATH:" in
   *:/usr/local/bin:*) ;;
   *) PATH="/usr/local/bin${PATH:+:$PATH}" ;;

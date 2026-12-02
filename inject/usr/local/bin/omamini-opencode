@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Omarchy Lite wrapper: always run the bundled pre-AVX opencode binary.
+# Omamini wrapper: always run the bundled pre-AVX opencode binary.
 # Prevents mise/node/AVX shims from hijacking the command on legacy CPUs.
 set -euo pipefail
 if [[ -x /usr/local/bin/opencode ]]; then
   exec /usr/local/bin/opencode "$@"
 fi
-echo "omarchy-lite-opencode: /usr/local/bin/opencode is missing" >&2
+echo "omamini-opencode: /usr/local/bin/opencode is missing" >&2
 exit 127

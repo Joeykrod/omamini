@@ -21,7 +21,7 @@ capabilities are:
 Hyprland requires OpenGL ES 3.0. Without help the compositor may fail to
 initialise and drop to a black screen or TTY.
 
-Omarchy Lite handles this by forcing Mesa's full software stack
+Omamini handles this by forcing Mesa's full software stack
 (`LIBGL_ALWAYS_SOFTWARE=1`, `GALLIUM_DRIVER=llvmpipe`, `GBM_ALWAYS_SOFTWARE=1`)
 **only when one of these GPUs is detected**. llvmpipe reports real GLES 3.2,
 so Hyprland does not need a fake version override and colors stay correct.
@@ -92,18 +92,18 @@ lspci -nn | grep -iE 'vga compatible|3d controller|display controller'
 Then run the detector explicitly:
 
 ```bash
-omarchy-lite-gpu-detect --force
+omamini-gpu-detect --force
 ```
 
 To force the legacy profile regardless of detection:
 
 ```bash
-omarchy-lite-safe-mode
+omamini-safe-mode
 ```
 
 ## Logs
 
 ```text
-/var/log/omarchy-lite-gpu.log
-~/.local/state/omarchy-lite/gpu-setup.log
+/var/log/omamini-gpu.log
+~/.local/state/omamini/gpu-setup.log
 ```

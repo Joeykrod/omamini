@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Verify the official Omarchy ISO and prepare a local remaster work directory.
+# Verify the official Omamini ISO and prepare a local remaster work directory.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 REPO_ROOT=$(cd -- "$SCRIPT_DIR/.." && pwd)
 
-SRC_ISO=${SRC_ISO:-$HOME/Downloads/omarchy-4.5.0-x86.iso}
-WORK_DIR=${WORK_DIR:-$REPO_ROOT/../omarchy-remaster}
+SRC_ISO=${SRC_ISO:-$HOME/Downloads/omamini-4.5.0-x86.iso}
+WORK_DIR=${WORK_DIR:-$REPO_ROOT/../omamini-remaster}
 EXPECTED_SHA256=5d6288bc57f96f6231719830457582c846a2291985201c36a9a7d1216978b00f
 
 for cmd in sha256sum xorriso unsquashfs zstd; do
@@ -35,7 +35,7 @@ else
 fi
 
 LIVE_SFS="$WORK_DIR/isosource/arch/x86_64/airootfs.sfs"
-ROOT_ZST="$WORK_DIR/isosource/arch/x86_64/omarchy-root.img.zst"
+ROOT_ZST="$WORK_DIR/isosource/arch/x86_64/omamini-root.img.zst"
 [[ -f "$LIVE_SFS" ]] || { echo "Missing $LIVE_SFS" >&2; exit 1; }
 [[ -f "$ROOT_ZST" ]] || { echo "Missing $ROOT_ZST" >&2; exit 1; }
 
@@ -47,16 +47,16 @@ else
 fi
 
 echo "== Decompressing installed root image =="
-if [[ ! -f "$WORK_DIR/omarchy-root.img" ]]; then
-  zstd -d -f "$ROOT_ZST" -o "$WORK_DIR/omarchy-root.img"
+if [[ ! -f "$WORK_DIR/omamini-root.img" ]]; then
+  zstd -d -f "$ROOT_ZST" -o "$WORK_DIR/omamini-root.img"
 else
-  echo "   already present: $WORK_DIR/omarchy-root.img"
+  echo "   already present: $WORK_DIR/omamini-root.img"
 fi
 
 echo "== Copying repo injection files =="
 cp -a "$REPO_ROOT/inject/." "$WORK_DIR/inject/"
 cp -a "$REPO_ROOT/bootinject/." "$WORK_DIR/bootinject/"
-cp -f "$REPO_ROOT/OMARCHY-LITE-README.txt" "$WORK_DIR/OMARCHY-LITE-README.txt"
+cp -f "$REPO_ROOT/OMAMINI-README.txt" "$WORK_DIR/OMAMINI-README.txt"
 
 # Place the bundled baseline opencode binary into the workdir injection if
 # provided, so build-iso.sh can inject it without network access.

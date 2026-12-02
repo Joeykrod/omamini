@@ -1,7 +1,7 @@
 #!/bin/bash
-# Build the lazy shims for Omarchy's default tools and the account dispatchers,
+# Build the lazy shims for Omamini's default tools and the account dispatchers,
 # both declared by /etc/mise/conf.d, without resolving versions over the network.
-# In offline / pre-AVX Omarchy Lite installs, mise tool/plugin resolution can
+# In offline / pre-AVX Omamini installs, mise tool/plugin resolution can
 # fail (no network, or opencode intentionally disabled). This must not fail the
 # installer finalization.
 
