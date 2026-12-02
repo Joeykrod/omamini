@@ -16,6 +16,11 @@ hl.config({
     disable_scale_notification = true,
   },
 
+  -- Software rendering (llvmpipe) on old GPUs makes hardware cursors laggy.
+  cursor = {
+    no_hardware_cursors = 1,
+  },
+
   -- On old Intel GMA GPUs Hyprland can compile its color-management shader
   -- from built-in defaults before user overrides load. Keep it disabled so
   -- colors stay correct; autostart.lua reloads once to apply this immediately.

@@ -65,6 +65,12 @@ hl.config({
     disable_hyprland_logo = true,
     disable_splash_rendering = true,
   },
+  cursor = {
+    no_hardware_cursors = 1,
+  },
+  render = {
+    cm_enabled = false,
+  },
 })
 EOF
     cat > "$CONFIG_DIR/monitors.lua" <<'EOF'
