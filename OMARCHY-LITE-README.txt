@@ -60,9 +60,33 @@ AFTER INSTALL
 -------------
 * Super+Space  -> Omarchy launcher (unchanged)
 * Super+Alt+A  -> Omarchy Lite guided agent
-* `omarchy agent` -> launches OpenCode in a floating terminal
-* In OpenCode: /help for commands, /exit to leave. Signing in with /auth
-  needs internet, but running the bundled agent does not.
+* `omarchy agent` or terminal `opencode` -> launches bundled pre-AVX AI agent
+
+USING THE AI AGENT (opencode)
+-----------------------------
+The bundled `opencode` is a lightweight pre-AVX x86-64-v1 CLI (works on Core 2
+Duo / Pentium Dual-Core; no AVX/AVX2/AVX-512). It talks to OpenAI-compatible
+chat endpoints and defaults to the local OptiPlex Ollama server:
+
+  http://10.10.10.1:11434/v1
+
+Quick start:
+  opencode --help
+  opencode --version
+  opencode --offline
+  opencode --base http://10.10.10.1:11434/v1 --model llama3.2
+  opencode "explain this boot error"
+
+Interactive commands: /help, /model, /base, /exit
+
+Environment overrides:
+  OPENCODE_BASE_URL / OLLAMA_HOST / OPENAI_BASE_URL
+  OPENCODE_MODEL / OLLAMA_MODEL
+  OPENCODE_API_KEY / OPENAI_API_KEY (optional)
+
+Offline behavior:
+  --help/--version/--offline work with no network. AI responses need a reachable
+  OpenAI-compatible endpoint; connection errors are reported gracefully.
 
 RECOVERY
 --------

@@ -41,7 +41,7 @@ agent, a bundled AI coding agent, and automatic legacy-GPU workarounds.
 | Low-RAM boot entry | Disables costly boot noise, uses `copytoram=n`, adds `mitigations=off` |
 | Low-RAM desktop defaults | Animations off, blur/shadow off, `GDK_SCALE=1` |
 | Correct colors on old GPUs | Real Mesa software GLES 3.2, color management off, one startup reload |
-| Bundled OpenCode | Pre-AVX x86-64 binary required; build verifies no AVX/AVX2/AVX-512, no install needed |
+| Bundled AI agent (`opencode`) | Pre-AVX x86-64-v1 compatible CLI (no AVX/AVX2/AVX-512), built for Core 2 Duo-era CPUs; talks to OpenAI-compatible/Ollama endpoints |
 | Guided agent | `omarchy-lite-agent` on `SUPER + ALT + A` |
 | Automatic legacy GPU detection | Applies software-rendering workarounds only on old Intel GPUs |
 | Safe Graphics Mode | Boot entry, TTY command, and agent menu option for black-screen recovery |
@@ -97,7 +97,70 @@ On a modern GPU, it does the opposite: it removes those files and leaves the
 machine on full hardware acceleration. A newer PC is therefore not forced into
 slow software rendering.
 
-### 5. Recovery
+### 5. Use the AI agent
+
+Omarchy Lite ships a lightweight **pre-AVX x86-64-v1** `opencode` CLI at
+`/usr/local/bin/opencode`. It is built to run on Core 2 Duo / Pentium Dual-Core
+CPUs (no AVX/AVX2/AVX-512) and works as an OpenAI-compatible chat client.
+
+**Quick start**
+
+- Press `SUPER + ALT + A` to open the Omarchy Lite guided agent, then choose
+  **Launch OpenCode AI agent**.
+- Or open a terminal and run:
+  ```bash
+  opencode
+  ```
+
+**Useful commands**
+
+```bash
+opencode --help                 # show usage
+opencode --version              # show bundled client version
+opencode --offline              # no network calls; confirms binary works offline
+opencode "explain this error"   # one-shot prompt
+```
+
+Inside the interactive prompt:
+
+```text
+/help   show help
+/model  show current model
+/base   show current API base URL
+/exit   quit
+```
+
+**Connect to the local OptiPlex Ollama server**
+
+By default, `opencode` targets:
+
+```text
+http://10.10.10.1:11434/v1
+```
+
+That fits an Ollama/OpenAI-compatible server on the LAN. You can override it:
+
+```bash
+opencode --base http://10.10.10.1:11434/v1 --model llama3.2
+# or
+export OPENCODE_BASE_URL=http://10.10.10.1:11434/v1
+export OPENCODE_MODEL=llama3.2
+opencode
+```
+
+Supported env vars: `OPENCODE_BASE_URL`, `OLLAMA_HOST`, `OPENAI_BASE_URL`,
+`OPENCODE_MODEL`, `OLLAMA_MODEL`, `OPENCODE_API_KEY`, `OPENAI_API_KEY`.
+
+**Offline behavior**
+
+- `opencode --help`, `--version`, and `--offline` work with no network.
+- Actual AI responses require a reachable OpenAI-compatible endpoint (for example
+  Ollama on `10.10.10.1`). If the network/server is unavailable, the client
+  reports the error gracefully and stays usable.
+- Omarchy Lite intentionally prevents `mise` from hijacking `opencode` and keeps
+  `/usr/local/bin` ahead of mise shims so the pre-AVX binary is used.
+
+### 6. Recovery
 
 If Hyprland gives a black screen:
 

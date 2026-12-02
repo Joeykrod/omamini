@@ -100,9 +100,9 @@ No reboot into a network, package download, or internet connection is needed.
 
 ---
 
-## OpenCode will not start
+## OpenCode / AI agent will not start
 
-The binary is bundled at:
+The bundled pre-AVX x86-64-v1 AI client is at:
 
 ```text
 /usr/local/bin/opencode
@@ -112,13 +112,14 @@ Try it directly:
 
 ```bash
 /usr/local/bin/opencode --version
+/usr/local/bin/opencode --offline
+/usr/local/bin/opencode --help
 ```
 
 If you see `Illegal instruction (core dumped)`, the bundled binary is not truly
-pre-AVX. Rebuild with a verified pre-AVX `opencode-linux-x64` binary placed at
-`inject/usr/local/bin/opencode` (or pass `OPENCODE_BIN=...` to
-`prepare-workdir.sh`). The build now fails if `objdump` detects AVX/AVX2/AVX-512
-instructions.
+pre-AVX. Rebuild with a verified pre-AVX binary at `inject/usr/local/bin/opencode`
+(or pass `OPENCODE_BIN=...` to `prepare-workdir.sh`). The build now fails if
+`objdump` detects AVX/AVX2/AVX-512 instructions.
 
 If you see mise errors like:
 
@@ -139,7 +140,24 @@ echo "$PATH"
 The guided agent (`SUPER + ALT + A`) always launches `/usr/local/bin/opencode`
 directly.
 
-Signing in with `/auth` needs internet. Running OpenCode does not.
+## How to use the AI agent
+
+- Guided UI: `SUPER + ALT + A` -> **Launch OpenCode AI agent**.
+- Terminal: `opencode`
+- One-shot: `opencode "summarize this error"`
+- Offline self-test: `opencode --offline`
+
+Default endpoint is `http://10.10.10.1:11434/v1` (Ollama/OpenAI-compatible).
+Override with:
+
+```bash
+opencode --base http://10.10.10.1:11434/v1 --model llama3.2
+# or env vars
+export OPENCODE_BASE_URL=http://10.10.10.1:11434/v1
+export OPENCODE_MODEL=llama3.2
+```
+
+AI responses require a reachable endpoint; `--help/--version/--offline` do not.
 
 ---
 
