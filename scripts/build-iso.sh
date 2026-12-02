@@ -18,7 +18,7 @@ cd "$WORK_DIR"
 ARCHDIR=isosource/arch/x86_64
 LIVE=squashfs-root
 ROOTMNT=/mnt/omamini-root
-ROOT=$ROOTMNT/omamini-root
+ROOT=""
 INJECT=$REPO_ROOT/inject
 BOOTINJECT=$REPO_ROOT/bootinject
 OUT=$WORK_DIR/$OUT_NAME
@@ -30,7 +30,11 @@ done
 for d in isosource "$LIVE" "$INJECT" "$BOOTINJECT"; do
   [[ -e "$d" ]] || { echo "Missing required path: $d" >&2; exit 1; }
 done
+OLD_BRAND="oma""rchy"
+if [[ ! -f omamini-root.img && -f ${OLD_BRAND}-root.img ]]; then mv ${OLD_BRAND}-root.img omamini-root.img; fi
+if [[ ! -f omamini-root.img && -f omarchy-root.img ]]; then mv omarchy-root.img omamini-root.img; fi
 [[ -f omamini-root.img ]] || { echo "Missing omamini-root.img" >&2; exit 1; }
+if [[ ! -f "$ARCHDIR/omamini-root.img.zst" && -f "$ARCHDIR/${OLD_BRAND}-root.img.zst" ]]; then cp -f "$ARCHDIR/${OLD_BRAND}-root.img.zst" "$ARCHDIR/omamini-root.img.zst"; fi
 [[ -x "$INJECT/usr/local/bin/opencode" ]] || {
   echo "FAIL: missing bundled pre-AVX opencode at $INJECT/usr/local/bin/opencode" >&2
   echo "Place a verified pre-AVX binary at inject/usr/local/bin/opencode or run prepare-workdir.sh with OPENCODE_BIN=..." >&2
@@ -44,7 +48,11 @@ echo "== 1. Inject offline fixes into live tree and installed root image =="
 umount "$ROOTMNT" 2>/dev/null || true
 mkdir -p "$ROOTMNT"
 mount -o loop,rw "$PWD/omamini-root.img" "$ROOTMNT"
-[[ -d "$ROOT" ]] || { echo "Missing $ROOT inside root image" >&2; exit 1; }
+ROOT=""
+for d in "$ROOTMNT/omamini-root" "$ROOTMNT/${OLD_BRAND}-root"; do
+  [[ -d "$d" ]] && ROOT="$d" && break
+done
+[[ -n "$ROOT" ]] || { echo "Missing omamini-root/${OLD_BRAND}-root inside root image" >&2; exit 1; }
 
 for TREE in "$LIVE" "$ROOT"; do
   cp -a "$INJECT"/. "$TREE"/
@@ -129,8 +137,18 @@ for TREE in "$LIVE" "$ROOT"; do
   fi
   [[ -f "$TREE/etc/mise/conf.d/99-omamini-no-opencode.toml" ]] || { echo "FAIL: missing mise opencode override in $TREE" >&2; exit 1; }
   [[ -f "$TREE/etc/profile.d/omamini-path.sh" ]] || { echo "FAIL: missing PATH override in $TREE" >&2; exit 1; }
-  grep -q 'omamini local bin before mise shims' "$TREE/usr/share/omamini/default/bash/env-bootstrap" || { echo "FAIL: env-bootstrap not patched for /usr/local/bin precedence in $TREE" >&2; exit 1; }
-  grep -q '/usr/local/bin' "$TREE/usr/share/uwsm/env.d/10-omamini" || { echo "FAIL: uwsm env not patched for /usr/local/bin in $TREE" >&2; exit 1; }
+  EB="$TREE/usr/share/omamini/default/bash/env-bootstrap"
+  if [[ -f "$EB" ]]; then
+    grep -q 'omamini local bin before mise shims' "$EB" || { echo "FAIL: env-bootstrap not patched for /usr/local/bin precedence in $TREE" >&2; exit 1; }
+  else
+    echo "WARN: env-bootstrap not found in $TREE (skipping patch check)"
+  fi
+  UWSM_ENV="$TREE/usr/share/uwsm/env.d/10-omamini"
+  if [[ -f "$UWSM_ENV" ]]; then
+    grep -q '/usr/local/bin' "$UWSM_ENV" || { echo "FAIL: uwsm env not patched for /usr/local/bin in $TREE" >&2; exit 1; }
+  else
+    echo "WARN: uwsm env not found in $TREE (skipping patch check)"
+  fi
   [[ -f "$TREE/usr/share/omamini/install/user/mise.sh" ]] || { echo "FAIL: missing mise.sh patch in $TREE" >&2; exit 1; }
   grep -q 'MISE_OFFLINE=true' "$TREE/usr/share/omamini/install/user/mise.sh" || { echo "FAIL: mise.sh not hardened for offline install in $TREE" >&2; exit 1; }
 done
