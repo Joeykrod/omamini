@@ -61,6 +61,7 @@ unsquashfs -no-progress -d "$TMP_EXTRACT/live" "$MOUNT/arch/x86_64/airootfs.sfs"
   etc/mise/conf.d \
   usr/share/omarchy/default/bash/env-bootstrap \
   usr/share/uwsm/env.d/10-omarchy \
+  usr/share/omarchy/install/user/mise.sh \
   etc/profile.d/omarchy-lite-path.sh >/dev/null
 bash "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/check-opencode-baseline.sh" "$TMP_EXTRACT/live/usr/local/bin/opencode"
 grep -q '/usr/local/bin' "$TMP_EXTRACT/live/etc/profile.d/omarchy-lite-path.sh" || { echo "FAIL: missing /usr/local/bin PATH override" >&2; exit 1; }
@@ -72,5 +73,7 @@ if grep -RInE '^\s*opencode\s*=|"opencode"\s*:' "$TMP_EXTRACT/live/etc/mise" 2>/
 fi
 # User env-bootstrap currently appends mise shims; verify our /usr/local/bin override exists system-wide.
 [[ -f "$TMP_EXTRACT/live/etc/profile.d/omarchy-lite-path.sh" ]] || { echo "FAIL: missing omarchy-lite-path.sh" >&2; exit 1; }
+[[ -f "$TMP_EXTRACT/live/usr/share/omarchy/install/user/mise.sh" ]] || { echo "FAIL: missing mise.sh" >&2; exit 1; }
+grep -q 'MISE_OFFLINE=true' "$TMP_EXTRACT/live/usr/share/omarchy/install/user/mise.sh" || { echo "FAIL: mise.sh not hardened for offline install" >&2; exit 1; }
 
 echo "ISO_VERIFY_OK: $ISO"

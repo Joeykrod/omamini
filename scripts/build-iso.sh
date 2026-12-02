@@ -62,7 +62,8 @@ for TREE in "$LIVE" "$ROOT"; do
     "$TREE/usr/local/bin/opencode" \
     "$TREE/usr/share/omarchy-lite" \
     "$TREE/etc/profile.d/omarchy-lite-path.sh" \
-    "$TREE/etc/mise/conf.d/99-omarchy-lite-no-opencode.toml"
+    "$TREE/etc/mise/conf.d/99-omarchy-lite-no-opencode.toml" \
+    "$TREE/usr/share/omarchy/install/user/mise.sh"
 
   chmod 0755 \
     "$TREE/usr/local/bin/omarchy-lite-gpu-detect" \
@@ -72,7 +73,8 @@ for TREE in "$LIVE" "$ROOT"; do
     "$TREE/usr/local/bin/omarchy-lite-opencode" \
     "$TREE/usr/local/bin/opencode" \
     "$TREE/etc/skel/.config/omarchy/hooks/post-boot.d/omarchy-lite-gpu.sh" \
-    "$TREE/etc/profile.d/omarchy-lite-path.sh"
+    "$TREE/etc/profile.d/omarchy-lite-path.sh" \
+    "$TREE/usr/share/omarchy/install/user/mise.sh"
 
   mkdir -p "$TREE/etc/systemd/system/multi-user.target.wants"
   ln -sfn /etc/systemd/system/omarchy-lite-gpu-detect.service \
@@ -105,6 +107,8 @@ for TREE in "$LIVE" "$ROOT"; do
   [[ -f "$TREE/etc/profile.d/omarchy-lite-path.sh" ]] || { echo "FAIL: missing PATH override in $TREE" >&2; exit 1; }
   grep -q 'omarchy-lite local bin before mise shims' "$TREE/usr/share/omarchy/default/bash/env-bootstrap" || { echo "FAIL: env-bootstrap not patched for /usr/local/bin precedence in $TREE" >&2; exit 1; }
   grep -q '/usr/local/bin' "$TREE/usr/share/uwsm/env.d/10-omarchy" || { echo "FAIL: uwsm env not patched for /usr/local/bin in $TREE" >&2; exit 1; }
+  [[ -f "$TREE/usr/share/omarchy/install/user/mise.sh" ]] || { echo "FAIL: missing mise.sh patch in $TREE" >&2; exit 1; }
+  grep -q 'MISE_OFFLINE=true' "$TREE/usr/share/omarchy/install/user/mise.sh" || { echo "FAIL: mise.sh not hardened for offline install in $TREE" >&2; exit 1; }
 done
 
 sync
