@@ -21,6 +21,7 @@ WHAT IS DIFFERENT
   - All boot options are kept intentionally so they can be compared on real
     hardware without reflashing:
       * Omarchy Lite - low RAM / old CPU (recommended default)
+      * Omarchy Lite - 512MB RAM / very old PC (text console, no GUI; for ~512MB)
       * Omarchy Lite - Safe Graphics Mode (black-screen recovery)
       * Omarchy Lite - Correct Colors alternate (softpipe, slower fallback)
       * Omarchy - stock settings (original behavior)

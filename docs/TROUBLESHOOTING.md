@@ -7,6 +7,14 @@ and the screen can stay black for **up to 3 minutes** before the mouse pointer
 appears and the desktop loads. Do not power off or reflash during this time.
 Subsequent boots are faster.
 
+## System has only ~512MB RAM
+
+Boot the USB and choose **Omarchy Lite - 512MB RAM / very old PC**. It boots
+to a text console (`systemd.unit=multi-user.target`) instead of starting
+Hyprland/SDDM, which keeps RAM use much lower. After login you can run
+`omarchy-lite-agent` for guided checks, or start the Omarchy installer
+manually when ready.
+
 ## Installer says "install medium is corrupt"
 
 This was the original checksum-format bug.

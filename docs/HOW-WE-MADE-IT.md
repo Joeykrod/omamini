@@ -152,7 +152,7 @@ Device     Boot    Start      End  Sectors Size Id Type
 The injected user defaults live in `/etc/skel/.config/...`, so they become the
 new user's real config without editing packaged Omarchy defaults.
 
-### Boot entry
+### Boot entries
 
 Added a default BIOS/GRUB entry named:
 
@@ -170,6 +170,16 @@ xe.enable_panel_replay=0
 mitigations=off
 intel_idle.states_off=0x3fc
 ```
+
+Added a very-low-RAM entry for ~512MB machines:
+
+```text
+Omarchy Lite - 512MB RAM / very old PC
+```
+
+It uses the same low-RAM kernel params plus `systemd.unit=multi-user.target`
+so the live environment boots to a text console instead of starting
+Hyprland/SDDM, greatly reducing RAM use.
 
 The stock Omarchy entry remains as a fallback.
 

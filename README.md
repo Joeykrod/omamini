@@ -55,6 +55,7 @@ do not require reinstalling or changing the desktop.
 | Boot option | What it is for |
 |---|---|
 | **Omarchy Lite - low RAM / old CPU** | Recommended default. Low-RAM boot settings plus Mesa software GLES with llvmpipe and the color fix. |
+| **Omarchy Lite - 512MB RAM / very old PC** | Boots to a text console (`multi-user.target`) with no Hyprland/GUI, keeping memory use minimal. Good for very old 512MB machines; log in and run `omarchy-lite-agent` or start install manually. |
 | **Omarchy Lite - Safe Graphics Mode** | Recovery entry for black screens or a failed graphics setup. Uses the same corrected software stack. |
 | **Omarchy Lite - Correct Colors alternate (softpipe)** | Slower fallback that uses Mesa softpipe. Use this only if people still look blue in the default entry. |
 | **Omarchy - stock settings** | The original Omarchy boot settings, unchanged. Useful for comparison or newer hardware. |
